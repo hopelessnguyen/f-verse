@@ -620,7 +620,7 @@
         </div>
 
         <form id="fLog" onsubmit="doLogin(event)" novalidate>
-          <div class="fg"><label>Email @ftu.edu.vn hoặc Mã sinh viên (10 số)</label><input id="lId" placeholder="VD: 2311110088 hoặc minhanh.k63@ftu.edu.vn" /><div class="err" id="eLId"></div></div>
+          <div class="fg"><label>Email @ftu.edu.vn hoặc Mã sinh viên (10 hoặc 12 số)</label><input id="lId" placeholder="VD: 2311110088 (10 số), 261111000088 (12 số) hoặc email FTU" /><div class="err" id="eLId"></div></div>
           <div class="fg"><label>Mật khẩu</label><div class="pw-in"><input type="password" id="lPw" placeholder="Nhập mật khẩu" /><button type="button" class="pw-eye" onclick="togEye('lPw',this)">👁️</button></div><div class="err" id="eLPw"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:14px;">
             <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="lRem" checked /> Ghi nhớ đăng nhập</label>
@@ -633,9 +633,9 @@
 
         <form id="fReg" style="display:none;" onsubmit="doRegister(event)" novalidate>
           <div class="fg"><label>Họ và tên (Tiếng Việt có dấu) *</label><input id="rName" placeholder="VD: Trần Khánh Linh" /><div class="err" id="eRName"></div></div>
-          <div class="fg"><label>Email sinh viên (@ftu.edu.vn) *</label><input id="rEmail" placeholder="VD: k63.2311110999@ftu.edu.vn" /><div class="err" id="eREmail"></div></div>
+          <div class="fg"><label>Email sinh viên (@ftu.edu.vn) *</label><input id="rEmail" placeholder="VD: k65.261111000088@ftu.edu.vn" /><div class="err" id="eREmail"></div></div>
           <div class="grid-2" style="gap:9px;">
-            <div class="fg"><label>Mã sinh viên (10 số) *</label><input id="rMsv" maxlength="10" placeholder="2311110999" /><div class="err" id="eRMsv"></div></div>
+            <div class="fg"><label>Mã sinh viên (10 hoặc 12 số) *</label><input id="rMsv" maxlength="12" inputmode="numeric" placeholder="10 số (K61–K64) / 12 số (K65)" /><div class="err" id="eRMsv"></div></div>
             <div class="fg"><label>Khóa *</label><select id="rCoh"><option>K65</option><option>K64</option><option selected>K63</option><option>K62</option><option>K61</option></select></div>
           </div>
           <div class="fg"><label>Khoa / Viện *</label><select id="rFac"><option>Viện KT&amp;KDQT</option><option>Khoa Kinh tế Quốc tế</option><option>Khoa Tài chính - Ngân hàng</option><option>Khoa Quản trị Kinh doanh</option><option>Khoa Kế toán - Kiểm toán</option><option>Khoa Luật</option><option>Khoa Tiếng Anh Thương mại</option></select></div>
@@ -895,7 +895,8 @@
       }
     }
 
-    /* AUTH (LOGIN / REGISTER / OTP / FORGOT) */
+    /* AUTH (LOGIN / REGISTER / OTP / FORGOT) — HỖ TRỢ MSV 10 SỐ (K61–K64) & 12 SỐ (K65) */
+    const VALID_MSV = /^(\d{10}|\d{12})$/;
     const openAuth = m => { setAuthMode(m); E("authModal").classList.add("open"); };
     const closeM = id => E(id).classList.remove("open");
     function setAuthMode(m) {
@@ -931,7 +932,7 @@
       if (name.split(/\s+/).length<2 || /\d/.test(name)) { setErr("eRName","Nhập đầy đủ Họ tên tiếng Việt có dấu."); ok=false; } else setErr("eRName","");
       if (!/^[a-z0-9._%+-]+@ftu\.edu\.vn$/i.test(email)) { setErr("eREmail","Bắt buộc dùng email đuôi @ftu.edu.vn."); ok=false; }
       else if (accs.some(a=>a.email===email)) { setErr("eREmail","Email này đã được đăng ký."); ok=false; } else setErr("eREmail","");
-      if (!/^\d{10}$/.test(msv)) { setErr("eRMsv","MSV FTU phải đúng 10 chữ số."); ok=false; }
+      if (!VALID_MSV.test(msv)) { setErr("eRMsv","MSV FTU phải đúng 10 chữ số (K61–K64) hoặc 12 chữ số (K65)."); ok=false; }
       else if (accs.some(a=>a.msv===msv)) { setErr("eRMsv","MSV này đã tồn tại trên hệ thống."); ok=false; } else setErr("eRMsv","");
       if (!evalPw()) { setErr("eRPw","Cần ≥ 8 ký tự, gồm chữ hoa, thường và số."); ok=false; } else setErr("eRPw","");
       if (pw!==cf) { setErr("eRCf","Mật khẩu nhập lại chưa khớp."); ok=false; }
@@ -964,8 +965,10 @@
     }
     function doLogin(ev) {
       ev.preventDefault();
+      setErr("eLId",""); setErr("eLPw","");
       const id = E("lId").value.trim().toLowerCase(), pw = E("lPw").value;
-      if (!id) return setErr("eLId","Nhập Email @ftu.edu.vn hoặc MSV.");
+      if (!id) return setErr("eLId","Nhập Email @ftu.edu.vn hoặc MSV (10 hoặc 12 số).");
+      if (!id.includes("@") && !VALID_MSV.test(id)) return setErr("eLId","MSV FTU phải đúng 10 chữ số (K61–K64) hoặc 12 chữ số (K65).");
       if (!pw) return setErr("eLPw","Nhập mật khẩu.");
       const a = getAccs().find(x => x.email.toLowerCase()===id || x.msv===id);
       if (!a) return setErr("eLId","Tài khoản chưa tồn tại trên hệ thống.");
