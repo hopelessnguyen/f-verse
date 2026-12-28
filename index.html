@@ -1,1 +1,1878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F-verse — FTUGate Improved · Săn Điểm Rèn Luyện FTU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #A61C31; --wine: #6E1021; --blush: #FCECEF; --blush2: #F5D2DA;
+      --off: #FAF7F5; --dark: #1C1D22; --dark2: #2E3039; --white: #FFFFFF;
+      --gold: #D9A441; --gold-bg: #FEF6E4; --text: #1F2026; --sub: #525562;
+      --muted: #787C8A; --border: #E8E1DF;
+      --up-bg: #EFF6FF; --up: #1D4ED8; --on-bg: #ECFDF5; --on: #047857;
+      --end-bg: #F3F4F6; --end: #4B5563; --danger: #DC2626;
+      --pink: #EC4899; --warn-bg: #FFF7ED; --warn: #C2410C;
+      --rad: 14px; --sh: 0 4px 16px rgba(28,29,34,.06); --sh2: 0 18px 44px rgba(28,29,34,.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Be Vietnam Pro', system-ui, sans-serif; background: var(--off); color: var(--text); line-height: 1.55; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    .wrap { max-width: 1220px; width: 100%; margin: 0 auto; padding: 0 18px; }
 
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: .18s; white-space: nowrap; }
+    .btn-red { background: linear-gradient(135deg, var(--red), var(--wine)); color: #fff; box-shadow: 0 5px 14px rgba(166,28,49,.24); }
+    .btn-red:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-blush { background: var(--blush); color: var(--red); border-color: var(--blush2); }
+    .btn-blush:hover { background: var(--blush2); }
+    .btn-out { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-out:hover { border-color: var(--red); color: var(--red); background: var(--blush); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-lg { padding: 12px 22px; font-size: 14.5px; }
+    .btn:disabled { background: #E5E7EB !important; color: #9CA3AF !important; border-color: #E5E7EB !important; box-shadow: none !important; cursor: not-allowed !important; transform: none !important; }
+
+    /* 1. INTRO 5 CẢNH */
+    .intro { position: fixed; inset: 0; z-index: 900; background: #0C0C10; color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; transition: opacity .5s; }
+    .intro.active { display: flex; }
+    .intro.fade { opacity: 0; pointer-events: none; }
+    .intro-bars { position: absolute; top: 16px; width: min(720px, 92%); display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; z-index: 5; }
+    .intro-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; cursor: pointer; }
+    .intro-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), #FF5E7E); }
+    .intro-stage { width: min(880px, 94%); min-height: 480px; position: relative; }
+    .scene { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 26px; border-radius: 22px; animation: pop .45s ease; }
+    .scene.active { display: flex; }
+    @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes shake { 0%,100%{transform:translate(0)} 25%{transform:translate(-5px,2px)} 50%{transform:translate(5px,-2px)} 75%{transform:translate(-3px,-2px)} }
+    .sc-1 { background: radial-gradient(circle, rgba(166,28,49,.36), #0C0C10 72%); border: 1px solid rgba(166,28,49,.4); }
+    .sc-2 { background: repeating-conic-gradient(#1D1217 0 15deg, #2B121A 15deg 30deg); border: 3px solid #EF4444; animation: pop .35s, shake .45s .2s 2; }
+    .sc-3 { background: radial-gradient(circle at 50% 30%, rgba(217,164,65,.42), rgba(166,28,49,.2) 48%, #101015 80%); border: 1px solid rgba(217,164,65,.5); }
+    .sc-4, .sc-5 { background: linear-gradient(145deg, #fff, var(--blush)); color: var(--dark); border: 2px solid var(--blush2); }
+    .alert-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .alert-pill { padding: 8px 14px; border-radius: 10px; background: rgba(220,38,38,.22); border: 1px solid #F87171; color: #FECACA; font-weight: 800; font-size: 13.5px; }
+    .villains { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; width: 100%; max-width: 720px; margin: 12px 0 16px; }
+    .v-card { background: #141419; border: 2px solid #EF4444; border-radius: 14px; padding: 14px; box-shadow: 5px 5px 0 #EF4444; }
+    .spot { width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--gold); background: radial-gradient(circle, rgba(254,246,228,.24), transparent 70%); display: grid; place-items: center; margin-bottom: 14px; box-shadow: 0 0 50px rgba(217,164,65,.4); }
+    .f-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 720px; margin: 16px 0; }
+    .f-mini { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; box-shadow: var(--sh); }
+    .f-mini b { display: block; font-size: 12.5px; color: var(--red); margin-top: 4px; }
+    .serif { font-family: 'Playfair Display', Georgia, serif; font-style: italic; }
+    .intro-foot { position: absolute; bottom: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; z-index: 6; }
+    .skip-btn { background: rgba(28,29,34,.82); color: #fff; border: 1px solid rgba(255,255,255,.3); padding: 8px 15px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .skip-btn:hover { background: var(--red); border-color: var(--red); }
+
+    /* 2. FIREWORKS & FLOATING MASCOT */
+    .fw-wrap { position: fixed; inset: 0; z-index: 800; background: rgba(16,15,20,.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .fw-wrap.open { display: flex; }
+    #fwCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .fw-card { position: relative; z-index: 2; background: linear-gradient(155deg, #fff, var(--blush)); border: 2px solid var(--gold); border-radius: 22px; padding: 28px 24px; max-width: 440px; width: 100%; text-align: center; box-shadow: var(--sh2); }
+    .fw-score { display: inline-flex; align-items: baseline; gap: 4px; background: var(--dark); color: var(--gold); padding: 8px 22px; border-radius: 99px; font-size: 30px; font-weight: 800; margin: 10px 0; }
+
+    .fab { position: fixed; bottom: 18px; right: 18px; z-index: 120; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .fab-msg { display: none; max-width: 270px; background: var(--dark); color: #fff; border: 1.5px solid var(--gold); border-radius: 16px 16px 4px 16px; padding: 12px 14px; font-size: 12.5px; box-shadow: var(--sh2); }
+    .fab-msg.open { display: block; animation: pop .22s ease; }
+    .fab-btn { width: 62px; height: 62px; border-radius: 50%; border: 2.5px solid var(--gold); background: linear-gradient(145deg, var(--dark), var(--wine)); box-shadow: 0 8px 24px rgba(110,16,33,.36); cursor: pointer; display: grid; place-items: center; position: relative; }
+    .fab-btn:hover { transform: scale(1.06); }
+    .fab-dot { position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; border-radius: 50%; background: #10B981; border: 2px solid #fff; }
+
+    /* 3. NAVBAR */
+    .nav { position: sticky; top: 0; z-index: 90; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .nav-in { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .brand-t { font-size: 19px; font-weight: 800; color: var(--dark); line-height: 1.1; }
+    .brand-t span { color: var(--red); }
+    .brand-s { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .nav-links { display: flex; gap: 3px; }
+    .nav-btn { padding: 8px 12px; border-radius: 9px; border: none; background: transparent; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer; }
+    .nav-btn:hover { background: var(--blush); color: var(--red); }
+    .nav-btn.active { background: var(--red); color: #fff; }
+    .badge-cnt { background: var(--gold); color: var(--dark); border-radius: 99px; padding: 1px 6px; font-size: 10.5px; font-weight: 800; margin-left: 3px; }
+    .nav-right { display: flex; align-items: center; gap: 7px; }
+    .ico-btn { width: 35px; height: 35px; border-radius: 9px; border: 1px solid var(--border); background: #fff; display: grid; place-items: center; cursor: pointer; position: relative; font-size: 14px; font-weight: 700; }
+    .ico-btn:hover { border-color: var(--red); background: var(--blush); }
+    .dot-cnt { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 99px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+    .user-chip { display: flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 99px; background: var(--blush); border: 1px solid var(--blush2); color: var(--wine); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .u-av { width: 27px; height: 27px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 800; overflow: hidden; }
+    .u-av img { width: 100%; height: 100%; object-fit: cover; }
+
+    .notif-box { position: fixed; top: 72px; right: 18px; width: min(360px, 92vw); background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--sh2); z-index: 150; display: none; overflow: hidden; }
+    .notif-box.open { display: block; }
+    .notif-head { padding: 12px 15px; background: var(--dark); color: #fff; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .notif-item { padding: 11px 15px; border-bottom: 1px solid var(--border); font-size: 12.5px; cursor: pointer; }
+    .notif-item:hover { background: var(--blush); }
+
+    /* 4. VIEWS & LAYOUTS */
+    main { flex: 1; }
+    .view { display: none; padding-bottom: 64px; }
+    .view.active { display: block; animation: pop .22s ease; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: var(--rad); padding: 18px; box-shadow: var(--sh); }
+    .hero { padding: 44px 0 38px; background: radial-gradient(circle at 88% 18%, rgba(166,28,49,.11), transparent 42%), radial-gradient(circle at 10% 85%, rgba(217,164,65,.13), transparent 40%); border-bottom: 1px solid var(--border); }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 32px; align-items: center; }
+    .hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; font-weight: 800; color: var(--dark); margin: 12px 0 10px; }
+    .hero h1 span { color: var(--red); }
+    .quote-line { font-size: 17px; color: var(--wine); border-left: 3px solid var(--red); padding-left: 12px; margin-bottom: 14px; }
+    .ceo-box { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, var(--dark), #3A1520); color: #fff; padding: 14px; border-radius: 13px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .sec { padding: 38px 0; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    /* FTUGate Integration Banner */
+    .ftugate-box { background: linear-gradient(135deg, var(--dark) 0%, #3A121D 58%, var(--wine) 100%); color: #fff; border-radius: 18px; padding: 24px; box-shadow: var(--sh2); }
+    .ftugate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .ftugate-item { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 14px; font-size: 12.8px; }
+    .ftugate-item b { display: block; color: var(--gold); margin-bottom: 4px; font-size: 13.5px; }
+
+    /* 5. EVENT HUB (HÀ NỘI GO + FTU GATE PAGINATION) */
+    .strip { background: #fff; border-bottom: 1px solid var(--border); padding: 10px 0; }
+    .tabs { display: flex; gap: 7px; overflow-x: auto; }
+    .tab { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--off); color: var(--sub); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .tab.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .ev-layout { display: grid; grid-template-columns: 280px 1fr; gap: 22px; margin-top: 22px; align-items: start; }
+
+    /* Mini Calendar & Filters */
+    .cal-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+    .cal-bar button { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--off); cursor: pointer; font-weight: 800; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+    .cal-w { font-size: 10.5px; font-weight: 700; color: var(--muted); padding: 3px 0; }
+    .cal-d { height: 30px; border-radius: 7px; border: 1px solid transparent; background: transparent; font-size: 11.5px; font-weight: 600; cursor: pointer; position: relative; display: grid; place-items: center; }
+    .cal-d:hover { background: var(--blush); }
+    .cal-d.today { border-color: var(--red); color: var(--red); font-weight: 800; }
+    .cal-d.sel { background: var(--red); color: #fff; }
+    .cal-d.has::after { content: ""; position: absolute; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+    .cal-d.sel.has::after { background: #fff; }
+
+    .f-sec { margin-top: 13px; }
+    .f-sec label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { padding: 4px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 600; background: var(--off); color: var(--sub); border: 1px solid var(--border); cursor: pointer; }
+    .chip.active { background: var(--blush); color: var(--red); border-color: var(--red); font-weight: 700; }
+
+    /* Tags & Status (5 Trạng thái đăng ký + trạng thái diễn ra) */
+    .st { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .st-upcoming { background: var(--up-bg); color: var(--up); }
+    .st-ongoing { background: var(--on-bg); color: var(--on); }
+    .st-ended { background: var(--end-bg); color: var(--end); }
+
+    .rs { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.14); }
+    .rs-open { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .rs-soon { background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; }
+    .rs-almost { background: var(--wine); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+    .rs-full { background: #FEF2F2; color: #B91C1C; border: 1px solid #FCA5A5; }
+    .rs-closed { background: #374151; color: #F3F4F6; border: 1px solid rgba(255,255,255,.2); }
+
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; }
+    .t-11 { background: #EFF6FF; color: #1D4ED8; }
+    .t-31 { background: var(--blush); color: var(--red); }
+    .t-32 { background: #ECFDF5; color: #047857; }
+    .t-g { background: var(--gold-bg); color: #92400E; }
+    .t-n { background: #F3F4F6; color: #374151; }
+
+    /* Event Cards (Enhanced with 2-line clamp, Slot Progress, Live Countdown, QR) */
+    .ev-card { background: #fff; border: 1px solid var(--border); border-radius: var(--rad); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sh); transition: .18s; }
+    .ev-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(28,29,34,.09); }
+    .ev-card.ended { background: #F8F8F9; }
+    .ev-card.ended .poster { filter: grayscale(85%); opacity: .72; }
+    .poster { height: 122px; padding: 12px 14px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; cursor: pointer; }
+    .p-11 { background: linear-gradient(135deg, #1E3A8A, #2563EB 60%, #1E293B); }
+    .p-31 { background: linear-gradient(135deg, var(--wine), var(--red) 60%, #261017); }
+    .p-32 { background: linear-gradient(135deg, #064E3B, #059669 60%, #1F2937); }
+    .p-ico { position: absolute; right: -8px; bottom: -14px; font-size: 68px; opacity: .15; }
+    .ev-body { padding: 14px 15px; display: flex; flex-direction: column; flex: 1; }
+    .ev-org { font-size: 11.5px; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: .3px; }
+    .ev-title { font-size: 15px; font-weight: 800; margin: 5px 0 5px; cursor: pointer; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ev-title:hover { color: var(--red); }
+    .ev-desc { font-size: 12.2px; color: var(--muted); line-height: 1.45; margin-bottom: 9px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ev-info { list-style: none; font-size: 12.2px; color: var(--sub); display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; flex: 1; }
+
+    /* Slot Progress Bar (3 mức màu: <50% Hồng, 50-80% Đỏ, >80% Wine Red + Sắp hết slot) */
+    .slot-box { background: var(--off); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; margin-bottom: 9px; }
+    .slot-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; margin-bottom: 5px; }
+    .slot-warn { background: var(--wine); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+    .slot-full-tag { background: #DC2626; color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+
+    /* Live Countdown Pill (nền hồng, chữ Wine Red, đặt ngay trên nút đăng ký) */
+    .cd-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--blush); color: var(--wine); border: 1px solid var(--blush2); border-radius: 9px; padding: 7px 10px; font-size: 11.8px; font-weight: 700; margin-bottom: 9px; }
+    .cd-time { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--wine); background: rgba(255,255,255,.75); padding: 2px 7px; border-radius: 6px; }
+
+    .ev-foot { display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .map-a { color: var(--red); font-weight: 700; text-decoration: underline; margin-left: 4px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .search-in { flex: 1; min-width: 190px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; outline: none; }
+    .search-in:focus { border-color: var(--red); }
+    .v-sw { display: inline-flex; background: var(--off); border: 1px solid var(--border); padding: 3px; border-radius: 9px; }
+    .v-sw button { padding: 5px 10px; border: none; background: transparent; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .v-sw button.active { background: var(--dark); color: #fff; }
+    .tbl-wrap { background: #fff; border: 1px solid var(--border); border-radius: var(--rad); overflow-x: auto; }
+    .ev-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 740px; }
+    .ev-tbl th { background: var(--dark); color: #fff; text-align: left; padding: 11px 12px; }
+    .ev-tbl td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    .pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 12px 16px; background: #fff; border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px; }
+    .p-btn { min-width: 32px; height: 32px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+    .p-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* Big Calendar + SMART BOARD MODE (BẢNG THÔNG MINH FTU) */
+    .big-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-top: 14px; }
+    .big-h { background: var(--dark); color: #fff; text-align: center; padding: 8px; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+    .big-c { min-height: 100px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 7px; display: flex; flex-direction: column; gap: 4px; }
+    .big-c.today { border: 2px solid var(--red); background: #FFF9FA; }
+    .big-ev { font-size: 10.5px; font-weight: 700; padding: 3px 6px; border-radius: 5px; cursor: pointer; }
+
+    .sb-frame { background: #14151A; border: 4px solid #2A2C36; border-radius: 22px; padding: 20px; color: #fff; box-shadow: var(--sh2); }
+    .sb-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 16px; }
+    .sb-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #10B981; display: inline-block; box-shadow: 0 0 8px #10B981; }
+    .sb-feat { background: linear-gradient(135deg, #271219, #4A1120 55%, #1E1F28); border: 1px solid rgba(217,164,65,.38); border-radius: 16px; padding: 18px; display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
+    .sb-dots { display: flex; gap: 6px; align-items: center; }
+    .sb-dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.28); border: none; cursor: pointer; transition: .2s; }
+    .sb-dot.active { width: 24px; background: var(--gold); }
+    .sb-week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 14px 0 18px; }
+    .sb-day { background: #1F212B; border: 1.5px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 8px; color: #fff; text-align: center; cursor: pointer; transition: .18s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .sb-day:hover { border-color: var(--gold); background: #29222B; }
+    .sb-day.active { background: linear-gradient(145deg, var(--red), var(--wine)); border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 18px rgba(166,28,49,.35); }
+    .sb-day.today-d { border-color: #34D399; }
+    .sb-ev-row { background: #fff; color: var(--text); border-radius: 14px; padding: 15px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-bottom: 10px; border-left: 5px solid var(--red); }
+    .sb-qr-panel { display: flex; flex-direction: column; align-items: center; gap: 5px; background: var(--blush); border: 1px solid var(--blush2); padding: 9px; border-radius: 12px; text-align: center; min-width: 112px; }
+    .sb-area-c { margin-top: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+
+    /* 6. PROFILE 3 BLOCKS + 2-TIER ĐRL */
+    .prof-grid { display: grid; grid-template-columns: 300px 1fr; gap: 22px; margin-top: 24px; align-items: start; }
+    .av-box { position: relative; width: 82px; height: 82px; margin: 0 auto 10px; }
+    .av-img { width: 82px; height: 82px; border-radius: 20px; background: linear-gradient(135deg, var(--red), var(--dark)); color: #fff; font-size: 28px; font-weight: 800; display: grid; place-items: center; overflow: hidden; border: 3px solid var(--blush2); }
+    .av-img img { width: 100%; height: 100%; object-fit: cover; }
+    .av-cam { position: absolute; bottom: -4px; right: -4px; width: 28px; height: 28px; border-radius: 50%; background: var(--dark); color: var(--gold); border: 2px solid #fff; display: grid; place-items: center; cursor: pointer; font-size: 12px; }
+    .drl-hero { background: linear-gradient(135deg, var(--dark), var(--wine) 62%, var(--red)); color: #fff; border-radius: 18px; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .bar-tr { height: 8px; background: #E5E7EB; border-radius: 99px; overflow: hidden; }
+    .bar-fl { height: 100%; border-radius: 99px; transition: width .3s; }
+    .t2-btn { width: 100%; padding: 12px 14px; border-radius: 11px; border: 1px dashed var(--red); background: var(--blush); color: var(--wine); font-weight: 700; font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; }
+    .t2-box { display: none; margin-top: 10px; border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .t2-box.open { display: block; }
+    .t2-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .t2-row:last-child { border-bottom: none; }
+    .t2-row input { width: 58px; padding: 5px; border: 1px solid var(--border); border-radius: 7px; text-align: center; font-weight: 800; color: var(--red); }
+    .my-tabs { display: flex; gap: 7px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .my-tab { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--off); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .my-tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .my-item { border: 1px solid var(--border); border-radius: 11px; padding: 13px; margin-bottom: 10px; }
+    .proof-row { margin-top: 10px; padding: 10px; background: var(--off); border-radius: 9px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ev-pend { background: #FEF3C7; color: #B45309; }
+    .ev-sub { background: #DBEAFE; color: #1D4ED8; }
+    .ev-cred { background: #DCFCE7; color: #15803D; }
+
+    /* 7. MODALS & FORMS */
+    .modal-bg { position: fixed; inset: 0; z-index: 500; background: rgba(20,20,26,.6); backdrop-filter: blur(4px); display: none; place-items: center; padding: 14px; }
+    .modal-bg.open { display: grid; }
+    .modal { width: 100%; max-width: 490px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px; box-shadow: var(--sh2); }
+    .modal.lg { max-width: 700px; }
+    .m-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; z-index: 5; }
+    .m-x { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--off); font-size: 19px; cursor: pointer; }
+    .m-body { padding: 18px 20px 22px; }
+    .sw-2 { display: grid; grid-template-columns: 1fr 1fr; background: var(--off); padding: 4px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+    .sw-2 button { padding: 8px; border: none; border-radius: 7px; font-weight: 700; font-size: 13px; background: transparent; cursor: pointer; }
+    .sw-2 button.active { background: var(--red); color: #fff; }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+    .fg input, .fg select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; outline: none; }
+    .fg input:disabled { background: #F3F4F6; color: #6B7280; }
+    .pw-in { position: relative; }
+    .pw-in input { padding-right: 36px; }
+    .pw-eye { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); border: none; background: none; cursor: pointer; font-size: 15px; }
+    .err { color: var(--danger); font-size: 11.8px; font-weight: 600; margin-top: 3px; display: none; }
+    .err.show { display: block; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 14px 0; }
+    .sp { background: var(--off); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 12.5px; }
+    .sp.full { grid-column: 1 / -1; }
+    .sp-l { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+    .qr-box { display: flex; gap: 14px; align-items: center; background: var(--blush); border: 1px solid var(--blush2); border-radius: 13px; padding: 13px; margin-top: 12px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 16px); background: var(--dark); color: #fff; border: 1px solid var(--gold); padding: 10px 18px; border-radius: 11px; font-size: 13px; font-weight: 600; z-index: 950; opacity: 0; pointer-events: none; transition: .22s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    footer { background: var(--dark); color: rgba(255,255,255,.78); padding: 24px 0; font-size: 12.5px; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .ev-layout, .prof-grid, .grid-3, .ftugate-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .big-cal { grid-template-columns: repeat(2, 1fr); }
+      .big-h { display: none; }
+      .sb-feat, .sb-ev-row, .sb-area-c { grid-template-columns: 1fr; }
+      .sb-week-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .specs, .villains, .f-grid-4 { grid-template-columns: 1fr; }
+      .qr-box { flex-direction: column; text-align: center; }
+      .sb-week-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. INTRO 5 CẢNH -->
+  <div class="intro" id="introEl">
+    <div class="intro-bars" id="introBars">
+      <div class="intro-bar" onclick="goScene(0)"><div class="intro-fill"></div></div>
+      <div class="intro-bar" onclick="goScene(1)"><div class="intro-fill"></div></div>
+      <div class="intro-bar" onclick="goScene(2)"><div class="intro-fill"></div></div>
+      <div class="intro-bar" onclick="goScene(3)"><div class="intro-fill"></div></div>
+      <div class="intro-bar" onclick="goScene(4)"><div class="intro-fill"></div></div>
+    </div>
+    <div class="intro-stage">
+      <div class="scene sc-1 active">
+        <small style="letter-spacing:1.4px;opacity:.75;font-weight:800;margin-bottom:12px;">CẢNH 1 · NỖI ÁM ẢNH CỦA SINH VIÊN FTU</small>
+        <div class="alert-row">
+          <div class="alert-pill">⚠️ BẰNG KHÁ</div>
+          <div class="alert-pill">🚫 KHÔNG HỌC BỔNG</div>
+          <div class="alert-pill">📉 THIẾU ĐIỂM RÈN LUYỆN 1.1</div>
+        </div>
+        <div style="font-size:50px;margin-bottom:8px;">💻😰</div>
+        <h2 style="font-size:22px;">"Khi điểm rèn luyện trở thành nỗi ám ảnh của mọi FTUer..."</h2>
+      </div>
+      <div class="scene sc-2">
+        <small style="letter-spacing:1.4px;color:#FCA5A5;font-weight:800;">CẢNH 2 · KHỦNG HOẢNG ĐRL</small>
+        <div class="villains">
+          <div class="v-card"><b style="background:#EF4444;padding:2px 8px;border-radius:5px;font-size:11px;">😈 BẰNG KHÁ</b><p style="margin-top:8px;font-style:italic;color:#FEE2E2;">"Chào em, chúng ta lại gặp nhau!"</p></div>
+          <div style="font-size:44px;">😱</div>
+          <div class="v-card"><b style="background:#EF4444;padding:2px 8px;border-radius:5px;font-size:11px;">💸 KHÔNG HỌC BỔNG</b><p style="margin-top:8px;font-style:italic;color:#FEE2E2;">"Điểm này thì học bổng còn xa lắm!"</p></div>
+        </div>
+      </div>
+      <div class="scene sc-3">
+        <small style="letter-spacing:1.4px;color:var(--gold);font-weight:800;margin-bottom:10px;">CẢNH 3 · TỔNG TÀI FTU XUẤT HIỆN</small>
+        <div class="spot" id="introMascot"></div>
+        <div style="font-size:12px;color:var(--gold);font-weight:800;margin-bottom:6px;">✨ TỔNG TÀI F-VERSE × LA BÀN F-NAVI ✨</div>
+        <h2 style="font-size:22px;max-width:620px;">"Để em đợi lâu rồi. Từ giờ, điểm rèn luyện của em, cứ để tôi lo!"</h2>
+      </div>
+      <div class="scene sc-4">
+        <small style="letter-spacing:1.4px;color:var(--red);font-weight:800;">CẢNH 4 · GIẢI CỨU BẰNG F-VERSE</small>
+        <h2 style="font-size:24px;margin-top:4px;">Mọi công cụ săn ĐRL kịp thời trong một chạm</h2>
+        <div class="f-grid-4">
+          <div class="f-mini">⏱️<b>Đếm ngược &amp; Slot</b><small>Không lo trễ hạn</small></div>
+          <div class="f-mini">🧭<b>Lọc đúng mục thiếu</b><small>1.1 · 3.1 · 3.2</small></div>
+          <div class="f-mini">📺<b>Bảng thông minh</b><small>Đồng bộ QR tại FTU</small></div>
+          <div class="f-mini">📎<b>Lưu minh chứng</b><small>Tự cộng ĐRL 100đ</small></div>
+        </div>
+        <p style="font-weight:700;color:var(--wine);font-size:16px;">"Từ hoạt động ngoại khóa đến từng điểm rèn luyện, tất cả đã có tôi đồng hành!"</p>
+      </div>
+      <div class="scene sc-5">
+        <small style="letter-spacing:1.4px;color:var(--red);font-weight:800;margin-bottom:6px;">WELCOME, FTUER!</small>
+        <div id="introLogo"></div>
+        <h1 style="font-size:40px;font-weight:800;margin-top:6px;">F-<span style="color:var(--red);">verse</span></h1>
+        <p class="serif" style="font-size:20px;color:var(--wine);margin:8px 0 14px;">"Ân oán giang hồ nuôi ta lớn, săn điểm rèn luyện dạy ta khôn"</p>
+        <p style="font-weight:700;color:var(--sub);margin-bottom:18px;">"Sẵn sàng chinh phục 100 điểm rèn luyện cùng tôi chưa, FTUer?"</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="btn btn-red btn-lg" onclick="endIntro(true)">KHÁM PHÁ &amp; ĐĂNG NHẬP NGAY</button>
+          <button class="btn btn-out btn-lg" onclick="endIntro(false)">Vào trang chủ</button>
+        </div>
+      </div>
+    </div>
+    <div class="intro-foot">
+      <button class="skip-btn" onclick="nextScene()">Cảnh tiếp theo ▸</button>
+      <button class="skip-btn" onclick="endIntro(true)">BỎ QUA INTRO →</button>
+    </div>
+  </div>
+
+  <!-- 2. PHÁO HOA CHÀO MỪNG -->
+  <div class="fw-wrap" id="fwWrap">
+    <canvas id="fwCanvas"></canvas>
+    <div class="fw-card">
+      <div id="fwMascot" style="display:flex;justify-content:center;margin-bottom:8px;"></div>
+      <small style="color:var(--red);font-weight:800;letter-spacing:1px;">CHÀO MỪNG TRỞ LẠI F-VERSE</small>
+      <h2 id="fwName" style="margin-top:4px;"></h2>
+      <div class="fw-score"><span id="fwPts">82</span><small style="font-size:14px;color:#fff;">/100 ĐRL</small></div>
+      <p id="fwRank" style="font-weight:700;color:var(--wine);font-size:14px;margin-bottom:8px;"></p>
+      <p style="font-size:13px;color:var(--sub);margin-bottom:16px;">"Sự kiện xịn nhất hôm nay tôi đã lọc sẵn cùng số slot &amp; giờ đóng đơn. Em chỉ việc chọn và bứt phá!"</p>
+      <button class="btn btn-red" style="width:100%;" onclick="closeFw()">Thu nhỏ Tổng tài &amp; Bắt đầu cày ĐRL 🚀</button>
+    </div>
+  </div>
+
+  <!-- 3. FLOATING MASCOT GÓC DƯỚI PHẢI -->
+  <div class="fab">
+    <div class="fab-msg" id="fabMsg">
+      <div style="display:flex;justify-content:space-between;color:var(--gold);font-size:11px;font-weight:800;margin-bottom:4px;">
+        <span>🧭 TỔNG TÀI F-NAVI</span>
+        <button onclick="toggleFab(false)" style="background:none;border:none;color:#fff;cursor:pointer;">×</button>
+      </div>
+      <div id="fabText">Chào FTUer! Hôm nay bạn muốn săn mục 1.1, 3.1 hay 3.2 nào?</div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn btn-sm" style="background:var(--gold);color:var(--dark);padding:4px 8px;font-size:11px;" onclick="jumpCat('1.1')">Săn 1.1 ngay</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;padding:4px 8px;font-size:11px;" onclick="nextCheer()">Cổ vũ tiếp</button>
+      </div>
+    </div>
+    <button class="fab-btn" onclick="toggleFab()" title="Trợ lý Tổng tài F-Navi"><span id="fabSvg"></span><span class="fab-dot"></span></button>
+  </div>
+
+  <!-- 4. NAVBAR -->
+  <header class="nav">
+    <div class="wrap nav-in">
+      <div class="brand" onclick="goView('home')">
+        <span id="navLogo"></span>
+        <div><div class="brand-t">F-<span>verse</span></div><div class="brand-s">FTUGate Improved · Săn ĐRL FTU</div></div>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-v="home" data-i18n="n1" onclick="goView('home')">Trang chủ</button>
+        <button class="nav-btn" data-v="events" data-i18n="n2" onclick="goView('events')">Tất cả sự kiện</button>
+        <button class="nav-btn" data-v="calendar" data-i18n="n3" onclick="goView('calendar')">Lịch sự kiện</button>
+        <button class="nav-btn" data-v="handbook" data-i18n="n4" onclick="goView('handbook')">Sổ tay ĐRL</button>
+        <button class="nav-btn" data-v="profile" onclick="S.myTab='saved';goView('profile')"><span data-i18n="n5">Đã lưu</span><span class="badge-cnt" id="navSaved">0</span></button>
+      </nav>
+      <div class="nav-right">
+        <button class="ico-btn" title="Tìm sự kiện" onclick="goView('events');setTimeout(()=>E('evSearch').focus(),150)">🔍</button>
+        <button class="ico-btn" title="Thông báo nhắc hạn" onclick="toggleNotif()">🔔<span class="dot-cnt" id="notifCnt">3</span></button>
+        <button class="ico-btn" style="width:auto;padding:0 9px;font-size:11.5px;" id="langBtn" onclick="toggleLang()">VI</button>
+        <div id="authNav"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="notif-box" id="notifBox">
+    <div class="notif-head"><span>🔔 Nhắc hẹn từ Tổng tài F-Navi</span><button onclick="toggleNotif(false)" style="background:none;border:none;color:#fff;cursor:pointer;">×</button></div>
+    <div id="notifList"></div>
+  </div>
+
+  <main>
+    <!-- VIEW: TRANG CHỦ -->
+    <section id="v-home" class="view active">
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="tag" style="background:var(--dark);color:var(--gold);padding:5px 12px;border-radius:99px;">🧭 FTUGate Improved – F-verse · Đồng bộ Bảng thông minh FTU</span>
+            <h1 data-i18n="hTitle">Điểm rèn luyện của bạn, <span>để tôi lo.</span></h1>
+            <p class="serif quote-line">"Ân oán giang hồ nuôi ta lớn, săn điểm rèn luyện dạy ta khôn"</p>
+            <p style="font-size:14.5px;color:var(--sub);margin-bottom:20px;">Tổng hợp tập trung toàn bộ sự kiện cộng ĐRL <b>mục 1.1, 3.1, 3.2</b> của FTU — cập nhật <b>số lượng slot còn lại</b>, <b>đồng hồ đếm ngược đóng đơn</b>, mã QR đăng ký nhanh và đồng bộ trực tiếp với <b>Bảng thông minh tại trường</b>.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;" id="heroBtns"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-out btn-sm" onclick="startIntro()">🎬 Xem lại Intro Tổng tài (5 cảnh)</button>
+              <button class="btn btn-blush btn-sm" onclick="S.calMode='board';goView('calendar')">📺 Xem giao diện Bảng thông minh FTU</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ceo-box">
+              <div id="heroMascot"></div>
+              <div style="font-size:13px;"><b style="color:var(--gold);display:block;font-size:11px;">TỔNG TÀI F-NAVI NHẮN NHỦ</b>"Đừng để biết sự kiện khi đã hết slot! F-verse báo rõ số chỗ còn lại &amp; đếm ngược từng giây cho FTUer."</div>
+            </div>
+            <div class="grid-3" style="text-align:center;margin-bottom:14px;gap:8px;">
+              <div style="background:var(--off);padding:10px 6px;border-radius:10px;border:1px solid var(--border);"><b style="font-size:20px;color:var(--red);" id="statOpen">7</b><div style="font-size:11px;color:var(--muted);">Đang mở đơn</div></div>
+              <div style="background:var(--off);padding:10px 6px;border-radius:10px;border:1px solid var(--border);"><b style="font-size:20px;color:var(--wine);" id="statUrgent">3</b><div style="font-size:11px;color:var(--muted);">Sắp đóng / Sắp hết</div></div>
+              <div style="background:var(--off);padding:10px 6px;border-radius:10px;border:1px solid var(--border);"><b style="font-size:20px;color:var(--on);">25đ</b><div style="font-size:11px;color:var(--muted);">Tối đa 3 mục SK</div></div>
+            </div>
+            <button class="btn btn-blush" style="width:100%;" onclick="goView('profile')">📊 Mở Bảng theo dõi ĐRL cá nhân →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gợi ý sự kiện phù hợp với các mục ĐRL còn thiếu -->
+      <div class="wrap sec" style="padding-bottom:10px;">
+        <div class="sec-head">
+          <div>
+            <h2>🎯 Gợi ý sự kiện theo mục ĐRL còn thiếu</h2>
+            <p id="recSub" style="font-size:13.5px;color:var(--muted);">Cá nhân hóa theo tiến độ 1.1 · 3.1 · 3.2 của bạn</p>
+          </div>
+          <button class="btn btn-out btn-sm" onclick="goView('profile')">Kiểm tra bảng ĐRL →</button>
+        </div>
+        <div class="grid-3" id="homeRec"></div>
+      </div>
+
+      <div class="wrap sec" style="padding-bottom:14px;">
+        <div class="sec-head"><div><h2>Chọn nhanh theo mục điểm bạn đang thiếu</h2><p style="font-size:13.5px;color:var(--muted);">Bấm vào từng mục để mở danh sách sự kiện lọc sẵn</p></div></div>
+        <div class="grid-3">
+          <div class="card" style="cursor:pointer;" onclick="jumpCat('1.1')"><span class="tag t-11">MỤC 1.1 · Tối đa 10đ</span><h3 style="margin:8px 0 5px;">Học thuật &amp; NCKH</h3><p style="font-size:13px;color:var(--sub);margin-bottom:10px;">Hội thảo NCKH, tọa đàm Khoa/Viện, cuộc thi học thuật &amp; khởi nghiệp.</p><b style="color:var(--up);font-size:12.5px;">Xem sự kiện 1.1 →</b></div>
+          <div class="card" style="cursor:pointer;" onclick="jumpCat('3.1')"><span class="tag t-31">MỤC 3.1 · Tối đa 10đ</span><h3 style="margin:8px 0 5px;">Phong trào, Kỹ năng &amp; CLB</h3><p style="font-size:13px;color:var(--sub);margin-bottom:10px;">Talkshow, workshop CV/kỹ năng, đêm chung kết, văn nghệ &amp; thể thao.</p><b style="color:var(--red);font-size:12.5px;">Xem sự kiện 3.1 →</b></div>
+          <div class="card" style="cursor:pointer;" onclick="jumpCat('3.2')"><span class="tag t-32">MỤC 3.2 · Tối đa 5đ</span><h3 style="margin:8px 0 5px;">Tình nguyện &amp; Công ích</h3><p style="font-size:13px;color:var(--sub);margin-bottom:10px;">Hiến máu Happy Day (full 5đ), Mùa Đông Ấm &amp; tình nguyện cộng đồng.</p><b style="color:var(--on);font-size:12.5px;">Xem sự kiện 3.2 →</b></div>
+        </div>
+      </div>
+
+      <!-- Đưa sự kiện đang mở đơn và sắp hết hạn lên đầu -->
+      <div class="wrap sec" style="padding-top:16px;padding-bottom:18px;">
+        <div class="sec-head"><div><h2>🔥 Đang mở đơn &amp; Sắp hết hạn</h2><p style="font-size:13.5px;color:var(--muted);">Ưu tiên các sự kiện sắp đóng form hoặc sắp hết slot — đăng ký kịp thời kẻo lỡ!</p></div><button class="btn btn-red btn-sm" onclick="goView('events')">Xem tất cả →</button></div>
+        <div class="grid-3" id="homeFeatured"></div>
+      </div>
+
+      <!-- Đề xuất phối hợp với FTUGate & Đồng bộ Bảng thông minh -->
+      <div class="wrap sec" style="padding-top:14px;">
+        <div class="ftugate-box">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div>
+              <span class="tag" style="background:rgba(217,164,65,.22);color:var(--gold);border:1px solid rgba(217,164,65,.4);">🤝 ĐỀ XUẤT PHỐI HỢP VỚI FTUGATE · FTUGATE IMPROVED – F-VERSE</span>
+              <h2 style="margin-top:8px;font-size:22px;">Hệ sinh thái tiếp cận sự kiện kịp thời: Website × Bảng thông minh tại FTU</h2>
+              <p style="font-size:13.5px;opacity:.88;margin-top:4px;max-width:760px;">F-verse được định vị như phiên bản cải tiến tích hợp vào cổng <b>FTUGate Điểm rèn luyện</b>, đồng bộ trực tiếp với màn hình LED cảm ứng đặt tại khuôn viên trường để sinh viên luôn nắm bắt sự kiện đúng lúc.</p>
+            </div>
+            <button class="btn btn-sm" style="background:var(--gold);color:var(--dark);" onclick="S.calMode='board';goView('calendar')">📺 Trải nghiệm Bảng thông minh →</button>
+          </div>
+          <div class="ftugate-grid">
+            <div class="ftugate-item"><b>1. Truyền thông &amp; Tích hợp FTUGate</b>Phối hợp giới thiệu F-verse trên FTUGate, hướng dẫn sinh viên tra cứu ĐRL và gắn mã QR dẫn trực tiếp tới trang chi tiết sự kiện trên ấn phẩm truyền thông.</div>
+            <div class="ftugate-item"><b>2. Kết nối BTC cập nhật Slot &amp; Hạn ĐK</b>Hỗ trợ các CLB, Đoàn – Hội đồng bộ thời hạn đóng đơn, số lượng chỗ còn lại và trạng thái đăng ký (Đang mở / Sắp hết chỗ / Hết chỗ) theo thời gian thực.</div>
+            <div class="ftugate-item"><b>3. Đồng bộ Lịch sự kiện lên Bảng thông minh</b>Lịch tuần T2–CN, sự kiện nổi bật và mã QR từng chương trình trên F-verse hiển thị trực quan ngay tại bảng thông báo LED cảm ứng trong trường.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: TẤT CẢ SỰ KIỆN (BỐ CỤC HÀ NỘI GO) -->
+    <section id="v-events" class="view">
+      <div class="strip">
+        <div class="wrap tabs" id="topTabs">
+          <button class="tab active" data-t="all" onclick="setTopTab('all')">Tổng (10)</button>
+          <button class="tab" data-t="1.1" onclick="setTopTab('1.1')">🎯 Mục 1.1</button>
+          <button class="tab" data-t="3.1" onclick="setTopTab('3.1')">🎭 Mục 3.1</button>
+          <button class="tab" data-t="3.2" onclick="setTopTab('3.2')">❤️ Mục 3.2</button>
+          <button class="tab" data-t="rs_soon" onclick="setTopTab('rs_soon')">⏰ Sắp đóng đơn</button>
+          <button class="tab" data-t="rs_almost" onclick="setTopTab('rs_almost')">🔥 Sắp hết chỗ</button>
+          <button class="tab" data-t="rs_open" onclick="setTopTab('rs_open')">🟢 Đang mở đơn</button>
+          <button class="tab" data-t="ended" onclick="setTopTab('ended')">📁 Đã đóng / Kết thúc</button>
+        </div>
+      </div>
+
+      <div class="wrap ev-layout">
+        <!-- Cột trái: Lịch tháng + Bộ lọc nâng cao -->
+        <aside style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <b style="font-size:14px;">📅 Lịch tháng</b>
+              <button id="clrDateBtn" class="btn btn-blush btn-sm" style="display:none;padding:2px 7px;font-size:11px;" onclick="pickMiniDate(null)">Bỏ ngày</button>
+            </div>
+            <div class="cal-bar"><button onclick="shiftCal('mini',-1)">‹</button><span id="miniTitle"></span><button onclick="shiftCal('mini',1)">›</button></div>
+            <div class="cal-grid" id="miniDays"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:14px;">🎛️ Bộ lọc sự kiện</b><button onclick="resetFilters()" style="border:none;background:none;color:var(--red);font-weight:700;font-size:12px;cursor:pointer;">Đặt lại</button></div>
+            <div class="f-sec"><label>Mục ĐRL</label><div class="chips" id="fcCat"></div></div>
+            <div class="f-sec"><label>Trạng thái đăng ký</label><div class="chips" id="fcReg"></div></div>
+            <div class="f-sec"><label>Thời hạn đăng ký</label><div class="chips" id="fcDl"></div></div>
+            <div class="f-sec"><label>Số lượng slot còn lại</label><div class="chips" id="fcSlot"></div></div>
+            <div class="f-sec"><label>Nội dung</label><div class="chips" id="fcCnt"></div></div>
+            <div class="f-sec"><label>Hình thức</label><div class="chips" id="fcFmt"></div></div>
+          </div>
+        </aside>
+
+        <!-- Cột phải: Tiêu đề + Search/Sort/Card-Table + Danh sách + Phân trang -->
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div><h1 style="font-size:20px;" data-i18n="evHead">Danh sách sự kiện Điểm Rèn Luyện FTU</h1><small id="evCountTxt" style="color:var(--muted);"></small></div>
+              <div id="evStPills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            </div>
+            <div class="toolbar">
+              <input class="search-in" id="evSearch" placeholder="🔍 Tìm tên sự kiện, CLB, địa điểm..." oninput="S.f.q=this.value;S.page=1;renderEvents()" />
+              <select id="evSort" class="search-in" style="flex:0 0 auto;width:auto;" onchange="renderEvents()">
+                <option value="smart">Đang mở &amp; sắp hết hạn lên đầu</option>
+                <option value="slot">Sắp hết slot trước</option>
+                <option value="pts">Điểm cộng cao nhất</option>
+                <option value="date">Ngày gần nhất</option>
+              </select>
+              <div class="v-sw">
+                <button id="vwCard" class="active" onclick="S.listMode='card';renderEvents()">⊞ Thẻ</button>
+                <button id="vwTbl" onclick="S.listMode='table';renderEvents()">☰ Bảng</button>
+              </div>
+            </div>
+          </div>
+          <div id="evListBox"></div>
+          <div class="pager" id="evPager"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: LỊCH SỰ KIỆN (ĐỒNG BỘ GIAO DIỆN BẢNG THÔNG MINH FTU + LỊCH THÁNG) -->
+    <section id="v-calendar" class="view">
+      <div class="wrap" style="padding-top:24px;">
+        <div class="sec-head">
+          <div>
+            <h2>📅 Lịch Sự Kiện FTU &amp; Giao Diện Bảng Thông Minh</h2>
+            <p style="font-size:13.5px;color:var(--muted);">Chạm trực tiếp vào từng ngày (T2–CN) để xem chi tiết sự kiện, số slot còn lại, đồng hồ đếm ngược &amp; quét QR đăng ký</p>
+          </div>
+          <div class="v-sw">
+            <button id="calBtnBoard" class="active" onclick="setCalMode('board')">📺 Bảng thông minh (Lịch tuần)</button>
+            <button id="calBtnMonth" onclick="setCalMode('month')">📅 Lịch tháng đầy đủ</button>
+          </div>
+        </div>
+
+        <!-- CHẾ ĐỘ 1: BẢNG THÔNG MINH FTU (KHU VỰC B + C, KÈM CHÚ THÍCH KHU VỰC A) -->
+        <div id="calBoardWrap">
+          <div class="sb-frame">
+            <div class="sb-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span id="sbLogo"></span>
+                <div>
+                  <div style="font-size:16px;font-weight:800;">BẢNG THÔNG MINH FTU · <span style="color:var(--gold);">F-VERSE × FTUGATE</span></div>
+                  <div style="font-size:11.5px;color:rgba(255,255,255,.72);"><span class="sb-live-dot"></span> Khu vực B — Màn hình LED cảm ứng đồng bộ thời gian thực · <span id="sbClock" style="color:var(--gold);font-weight:700;"></span></div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff;" onclick="shiftWeek(-7)">‹ Tuần trước</button>
+                <span id="sbWeekRange" style="font-size:12.5px;font-weight:700;color:var(--gold);padding:0 6px;"></span>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,.12);color:#fff;" onclick="shiftWeek(7)">Tuần sau ›</button>
+              </div>
+            </div>
+
+            <!-- VÙNG 1: FEATURED EVENTS (AUTO-ROTATING) -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px;flex-wrap:wrap;">
+              <small style="letter-spacing:1px;color:var(--gold);font-weight:800;">⭐ VÙNG 1 · FEATURED EVENTS (NỔI BẬT · ĐANG MỞ / SẮP HẾT HẠN)</small>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="sb-dots" id="sbDots"></div>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:#fff;padding:3px 9px;font-size:11px;" id="sbPauseBtn" onclick="toggleSbAuto()">⏸ Tự động xoay</button>
+              </div>
+            </div>
+            <div id="sbFeaturedBox"></div>
+
+            <!-- VÙNG 2: WEEKLY EVENT CALENDAR (T2 - CN) -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap;gap:8px;">
+              <small style="letter-spacing:1px;color:var(--gold);font-weight:800;">📆 VÙNG 2 · WEEKLY EVENT CALENDAR (CHẠM VÀO TỪNG NGÀY T2 – CN)</small>
+              <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:#fff;padding:3px 10px;font-size:11px;" onclick="selectSbDay(null)">Xem tất cả sự kiện trong tuần</button>
+            </div>
+            <div class="sb-week-grid" id="sbWeekGrid"></div>
+
+            <!-- VÙNG 3: EVENT DETAILS THEO NGÀY -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <small style="letter-spacing:1px;color:var(--gold);font-weight:800;" id="sbDayHead">📋 VÙNG 3 · EVENT DETAILS</small>
+              <small style="color:rgba(255,255,255,.7);font-size:11.5px;">Chạm vào thẻ để mở chi tiết 11 trường hoặc quét mã QR trực tiếp</small>
+            </div>
+            <div id="sbDayList"></div>
+
+            <!-- KHU VỰC C: QR CODE FTUGATE, MASCOT F-NAVI & HƯỚNG DẪN TƯƠNG TÁC -->
+            <div class="sb-area-c">
+              <div id="sbMascot"></div>
+              <div>
+                <div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:4px;">🧭 KHU VỰC C · NHẬN DIỆN F-NAVI &amp; HƯỚNG DẪN TƯƠNG TÁC BẢNG TRONG 3 BƯỚC</div>
+                <div style="font-size:12.2px;color:rgba(255,255,255,.86);display:flex;flex-wrap:wrap;gap:12px;">
+                  <span><b>Bước 1:</b> Chạm chọn thứ (T2–CN) hoặc xem Featured Events.</span>
+                  <span><b>Bước 2:</b> Xem mục ĐRL, số slot còn &amp; đồng hồ đếm ngược.</span>
+                  <span><b>Bước 3:</b> Quét QR trên từng sự kiện để lưu lịch &amp; đăng ký ngay trên F-verse.</span>
+                </div>
+              </div>
+              <div class="sb-qr-panel" style="background:#fff;color:var(--dark);">
+                <div id="sbGateQr"></div>
+                <b style="font-size:10.5px;color:var(--wine);">QR FTUGate × F-Verse</b>
+              </div>
+            </div>
+          </div>
+
+          <!-- MÔ TẢ KHU VỰC A ĐẶT CẠNH MÀN HÌNH LED -->
+          <div class="card" style="margin-top:16px;background:var(--blush);border-color:var(--blush2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div style="font-size:13px;color:var(--wine);max-width:860px;">
+              <b>📌 Kết hợp Khu vực A — Bảng thông báo truyền thống (Chất liệu ghim nỉ · Cao 1m8 × Rộng 1m3–1m5):</b> Đặt liền kề màn hình LED cảm ứng để ghim thông báo chính thức từ nhà trường, quyền lợi sinh viên, poster/tờ rơi CLB, Đoàn – Hội và các chương trình lớn (Career Fair, hội thảo, ngày hội sinh viên) mà không cần keo dán.
+            </div>
+            <button class="btn btn-red btn-sm" onclick="goView('events')">Mở kho sự kiện đầy đủ →</button>
+          </div>
+        </div>
+
+        <!-- CHẾ ĐỘ 2: LỊCH THÁNG ĐẦY ĐỦ (GIỮ NGUYÊN TỪ BẢN GỐC) -->
+        <div id="calMonthWrap" style="display:none;">
+          <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px;">
+            <button class="btn btn-out btn-sm" onclick="shiftCal('big',-1)">← Tháng trước</button>
+            <b id="bigTitle" style="min-width:130px;text-align:center;"></b>
+            <button class="btn btn-out btn-sm" onclick="shiftCal('big',1)">Tháng sau →</button>
+          </div>
+          <div class="big-cal" id="bigCal"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: SỔ TAY ĐRL -->
+    <section id="v-handbook" class="view">
+      <div class="wrap" style="padding-top:24px;">
+        <div class="sec-head"><div><h2>📘 Sổ Tay Điểm Rèn Luyện FTU</h2><p style="font-size:13.5px;color:var(--muted);">Nắm chắc cấu trúc 100 điểm &amp; cách lưu minh chứng chuẩn</p></div><button class="btn btn-red btn-sm" onclick="goView('profile')">Ước tính điểm của bạn →</button></div>
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="card"><span class="tag t-11">MỤC 1.1 · MAX 10Đ</span><h3 style="margin:8px 0 5px;">Học thuật &amp; NCKH</h3><p style="font-size:13px;color:var(--sub);">Hội thảo NCKH, tọa đàm Viện/Khoa (+2đ), thi học thuật/khởi nghiệp (+3–5đ). Slot thường hết nhanh, nên bật Ghi nhớ đăng nhập!</p></div>
+          <div class="card"><span class="tag t-31">MỤC 3.1 · MAX 10Đ</span><h3 style="margin:8px 0 5px;">Phong trào, Văn hóa, CLB</h3><p style="font-size:13px;color:var(--sub);">Talkshow, Workshop kỹ năng, Đêm chung kết, Văn nghệ, Thể thao (+2đ/SK). Tránh cày thừa 3.1 mà hụt 1.1/3.2.</p></div>
+          <div class="card"><span class="tag t-32">MỤC 3.2 · MAX 5Đ</span><h3 style="margin:8px 0 5px;">Tình nguyện &amp; Công ích</h3><p style="font-size:13px;color:var(--sub);">Hiến máu Happy Day (+5đ — full ngay 3.2!) hoặc các chiến dịch tình nguyện cộng đồng (+2đ/lần).</p></div>
+        </div>
+        <div class="card" style="background:var(--blush);border-color:var(--blush2);color:var(--wine);font-size:13.5px;">
+          <b>💡 Mẹo của Tổng tài F-Navi:</b> Đi sự kiện xong nhớ chụp ảnh check-in hoặc email xác nhận BTC rồi tải thẳng lên tab <b>Đã tham gia &amp; Minh chứng</b> trong Trang cá nhân — cuối kỳ chấm ĐRL chỉ mất 2 phút!
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: TRANG THÔNG TIN CÁ NHÂN (3 KHỐI + ĐRL 2 TẦNG) -->
+    <section id="v-profile" class="view">
+      <div class="wrap">
+        <div id="profGuest" class="card" style="max-width:500px;margin:48px auto;text-align:center;padding:34px 24px;">
+          <div id="guestMascot" style="display:flex;justify-content:center;margin-bottom:10px;"></div>
+          <h2>Đăng nhập tài khoản FTU để mở Hồ sơ ĐRL</h2>
+          <p style="font-size:13.5px;color:var(--sub);margin:8px 0 18px;">Theo dõi tiến độ mục 1.1, 3.1, 3.2, ước tính tổng 100 điểm và lưu giữ minh chứng check-in.</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-red" onclick="openAuth('login')">Đăng nhập FTU</button>
+            <button class="btn btn-out" onclick="openAuth('register')">Đăng ký</button>
+            <button class="btn btn-blush" onclick="loginDemo()">⚡ Demo K63</button>
+          </div>
+        </div>
+
+        <div id="profLogged" style="display:none;">
+          <div class="prof-grid">
+            <!-- KHỐI 1: HỒ SƠ & CHỌN HỌC KỲ -->
+            <aside class="card">
+              <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <div class="av-box">
+                  <div class="av-img" id="pAv">MA</div>
+                  <label class="av-cam" title="Tải ảnh đại diện">📷<input type="file" accept="image/*" style="display:none;" onchange="upAvatar(event)" /></label>
+                </div>
+                <h3 id="pName"></h3>
+                <small id="pEmail" style="color:var(--muted);"></small>
+              </div>
+              <div style="font-size:13px;display:flex;flex-direction:column;gap:7px;margin:13px 0 15px;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">MSV</span><b id="pMsv"></b></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Khóa</span><b id="pCoh"></b></div>
+                <div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:var(--muted);">Khoa/Viện</span><b id="pFac" style="text-align:right;"></b></div>
+              </div>
+              <div class="fg">
+                <label>🗓️ Học kỳ đang theo dõi</label>
+                <select id="semSel" onchange="S.sem=this.value;renderProfile()">
+                  <option value="2026-1">Học kỳ 1 · 2026–2027</option>
+                  <option value="2025-2">Học kỳ 2 · 2025–2026</option>
+                  <option value="2025-1">Học kỳ 1 · 2025–2026</option>
+                </select>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;">
+                <button class="btn btn-out btn-sm" onclick="openEditProf()">✏️ Chỉnh sửa thông tin / Đổi MK</button>
+                <button class="btn btn-blush btn-sm" onclick="openFw()">🎆 Xem pháo hoa tổng kết ĐRL</button>
+                <button class="btn btn-out btn-sm" style="color:var(--danger);" onclick="logout()">Đăng xuất</button>
+              </div>
+            </aside>
+
+            <!-- KHỐI 2 (ĐRL 2 TẦNG) + KHỐI 3 (SỰ KIỆN & MINH CHỨNG) -->
+            <div>
+              <div class="drl-hero">
+                <div>
+                  <small style="opacity:.85;font-weight:700;">TỔNG ĐIỂM RÈN LUYỆN DỰ KIẾN CẢ KỲ</small>
+                  <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px;"><span style="font-size:40px;font-weight:800;color:var(--gold);" id="pTot">0</span><span>/ 100 điểm</span></div>
+                  <span class="tag" style="background:rgba(255,255,255,.16);color:#fff;margin-top:6px;" id="pRank"></span>
+                </div>
+                <div style="text-align:right;font-size:12.5px;">
+                  <div>Tầng 1 (Sự kiện đã cộng): <b style="font-size:20px;color:#fff;" id="pT1">0</b>/25đ</div>
+                  <div style="opacity:.85;">Tầng 2 (Các mục khác): <b id="pT2">0</b>/75đ</div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:18px;">
+                <h3 style="font-size:17px;margin-bottom:4px;">📊 Tầng 1 — Các mục tích lũy qua sự kiện (1.1 · 3.1 · 3.2)</h3>
+                <p style="font-size:12.5px;color:var(--muted);margin-bottom:13px;">Hiển thị trực diện để không bị thừa 3.1 mà hụt 1.1/3.2</p>
+                <div class="grid-3" id="t1Grid" style="margin-bottom:14px;"></div>
+
+                <!-- Gợi ý nhanh sự kiện đang mở phù hợp mục còn thiếu -->
+                <div id="profRecStrip" style="background:var(--blush);border:1px solid var(--blush2);border-radius:11px;padding:12px;margin-bottom:12px;font-size:12.5px;"></div>
+
+                <button class="t2-btn" onclick="const b=E('t2Box');b.classList.toggle('open');E('t2Arr').textContent=b.classList.contains('open')?'▲':'▼'">
+                  <span>➕ Tầng 2: Xem thêm các mục khác để ước tính tổng điểm (75đ còn lại)</span><span id="t2Arr">▼</span>
+                </button>
+                <div class="t2-box" id="t2Box"><div id="t2List"></div></div>
+              </div>
+
+              <div class="card">
+                <h3 style="font-size:17px;margin-bottom:10px;">🗂️ Sự kiện của tôi &amp; Lưu trữ minh chứng</h3>
+                <div class="my-tabs">
+                  <button class="my-tab active" data-mt="saved" onclick="S.myTab='saved';renderMyEvs()">🔖 Đã lưu (<span id="cSav">0</span>)</button>
+                  <button class="my-tab" data-mt="registered" onclick="S.myTab='registered';renderMyEvs()">📝 Đã đăng ký (<span id="cReg">0</span>)</button>
+                  <button class="my-tab" data-mt="attended" onclick="S.myTab='attended';renderMyEvs()">✅ Đã tham gia &amp; Minh chứng (<span id="cAtt">0</span>)</button>
+                </div>
+                <div id="myEvBox"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div><b style="color:#fff;">F-verse (FTUGate Improved)</b> · <em>"Ân oán giang hồ nuôi ta lớn, săn điểm rèn luyện dạy ta khôn"</em> — DTI100 Team 4 · FTU</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm" style="background:rgba(217,164,65,.2);color:var(--gold);" onclick="S.calMode='board';goView('calendar')">📺 Bảng thông minh</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff;" onclick="startIntro()">🎬 Phát lại Intro</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL AUTH (ĐĂNG NHẬP / ĐĂNG KÝ / OTP / QUÊN MK) -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal">
+      <div class="m-head"><h3 id="authTitle">Tài khoản Sinh viên FTU</h3><button class="m-x" onclick="closeM('authModal')">×</button></div>
+      <div class="m-body">
+        <div class="sw-2" id="authSw">
+          <button id="swLog" class="active" onclick="setAuthMode('login')">Đăng nhập</button>
+          <button id="swReg" onclick="setAuthMode('register')">Đăng ký</button>
+        </div>
+
+        <form id="fLog" onsubmit="doLogin(event)" novalidate>
+          <div class="fg"><label>Email @ftu.edu.vn hoặc Mã sinh viên (10 số)</label><input id="lId" placeholder="VD: 2311110088 hoặc minhanh.k63@ftu.edu.vn" /><div class="err" id="eLId"></div></div>
+          <div class="fg"><label>Mật khẩu</label><div class="pw-in"><input type="password" id="lPw" placeholder="Nhập mật khẩu" /><button type="button" class="pw-eye" onclick="togEye('lPw',this)">👁️</button></div><div class="err" id="eLPw"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:14px;">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="lRem" checked /> Ghi nhớ đăng nhập</label>
+            <button type="button" onclick="setAuthMode('forgot')" style="border:none;background:none;color:var(--red);font-weight:700;cursor:pointer;">Quên mật khẩu?</button>
+          </div>
+          <button class="btn btn-red" style="width:100%;">Đăng nhập F-verse</button>
+          <button type="button" class="btn btn-blush" style="width:100%;margin-top:8px;" onclick="loginDemo()">⚡ Đăng nhập nhanh Demo (MSV: 2311110088)</button>
+          <p style="text-align:center;font-size:12.5px;margin-top:12px;color:var(--muted);">Chưa có tài khoản? <button type="button" onclick="setAuthMode('register')" style="border:none;background:none;color:var(--red);font-weight:800;cursor:pointer;">Đăng ký ngay</button></p>
+        </form>
+
+        <form id="fReg" style="display:none;" onsubmit="doRegister(event)" novalidate>
+          <div class="fg"><label>Họ và tên (Tiếng Việt có dấu) *</label><input id="rName" placeholder="VD: Trần Khánh Linh" /><div class="err" id="eRName"></div></div>
+          <div class="fg"><label>Email sinh viên (@ftu.edu.vn) *</label><input id="rEmail" placeholder="VD: k63.2311110999@ftu.edu.vn" /><div class="err" id="eREmail"></div></div>
+          <div class="grid-2" style="gap:9px;">
+            <div class="fg"><label>Mã sinh viên (10 số) *</label><input id="rMsv" maxlength="10" placeholder="2311110999" /><div class="err" id="eRMsv"></div></div>
+            <div class="fg"><label>Khóa *</label><select id="rCoh"><option>K65</option><option>K64</option><option selected>K63</option><option>K62</option><option>K61</option></select></div>
+          </div>
+          <div class="fg"><label>Khoa / Viện *</label><select id="rFac"><option>Viện KT&amp;KDQT</option><option>Khoa Kinh tế Quốc tế</option><option>Khoa Tài chính - Ngân hàng</option><option>Khoa Quản trị Kinh doanh</option><option>Khoa Kế toán - Kiểm toán</option><option>Khoa Luật</option><option>Khoa Tiếng Anh Thương mại</option></select></div>
+          <div class="fg">
+            <label>Mật khẩu (≥ 8 ký tự, hoa, thường, số) *</label>
+            <div class="pw-in"><input type="password" id="rPw" oninput="evalPw()" placeholder="Tạo mật khẩu" /><button type="button" class="pw-eye" onclick="togEye('rPw',this)">👁️</button></div>
+            <div class="bar-tr" style="height:5px;margin-top:6px;"><div class="bar-fl" id="pwBar" style="width:0%;"></div></div>
+            <small id="pwTxt" style="font-weight:700;color:var(--muted);font-size:11px;">Độ mạnh: Chưa nhập</small>
+            <div class="err" id="eRPw"></div>
+          </div>
+          <div class="fg"><label>Nhập lại mật khẩu *</label><div class="pw-in"><input type="password" id="rCf" oninput="chkCf()" placeholder="Nhập lại mật khẩu" /><button type="button" class="pw-eye" onclick="togEye('rCf',this)">👁️</button></div><div class="err" id="eRCf"></div></div>
+          <div class="fg"><label style="display:flex;gap:7px;font-weight:600;cursor:pointer;font-size:12px;"><input type="checkbox" id="rTerm" style="width:auto;" /> Tôi xác nhận là sinh viên FTU và đồng ý với Điều khoản sử dụng.</label><div class="err" id="eRTerm"></div></div>
+          <div style="background:var(--off);padding:8px 10px;border-radius:8px;margin-bottom:12px;font-size:11.8px;"><label style="display:flex;gap:6px;cursor:pointer;font-weight:700;color:var(--wine);"><input type="checkbox" id="demoModeChk" checked style="width:auto;" /> Chế độ Demo thuyết trình (bỏ qua OTP, tự đăng nhập luôn)</label></div>
+          <button class="btn btn-red" style="width:100%;">Hoàn tất Đăng ký</button>
+          <p style="text-align:center;font-size:12.5px;margin-top:10px;color:var(--muted);">Đã có tài khoản? <button type="button" onclick="setAuthMode('login')" style="border:none;background:none;color:var(--red);font-weight:800;cursor:pointer;">Đăng nhập</button></p>
+        </form>
+
+        <div id="fOtp" style="display:none;text-align:center;">
+          <p style="font-size:13px;margin-bottom:12px;">Nhập mã OTP 6 số gửi tới <b id="otpMail"></b> (hiệu lực <span id="otpExp">05:00</span>)</p>
+          <div class="fg"><input id="otpIn" maxlength="6" placeholder="000000" style="text-align:center;font-size:20px;letter-spacing:7px;font-weight:800;" /><div class="err" id="eOtp"></div></div>
+          <button class="btn btn-red" style="width:100%;margin-bottom:8px;" onclick="verifyOtp()">Xác nhận OTP &amp; Đăng nhập luôn</button>
+          <button class="btn btn-out btn-sm" id="otpResBtn" onclick="startOtp(S.draft.email)" disabled>Gửi lại sau 60s</button>
+        </div>
+
+        <form id="fFor" style="display:none;" onsubmit="doForgot(event)" novalidate>
+          <div class="fg"><label>Email @ftu.edu.vn đã đăng ký</label><input id="fgEmail" placeholder="minhanh.k63@ftu.edu.vn" /><div class="err" id="eFgE"></div></div>
+          <div class="fg" id="fgPwBox" style="display:none;"><label>Mật khẩu mới (≥ 8 ký tự, hoa/thường/số)</label><input type="password" id="fgPw" /><div class="err" id="eFgP"></div></div>
+          <button class="btn btn-red" style="width:100%;" id="fgBtn">Tiếp tục khôi phục</button>
+          <p style="text-align:center;margin-top:10px;"><button type="button" onclick="setAuthMode('login')" style="border:none;background:none;color:var(--red);font-weight:700;cursor:pointer;">← Quay lại Đăng nhập</button></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHI TIẾT SỰ KIỆN (11 TRƯỜNG + SLOT + COUNTDOWN + QR) -->
+  <div class="modal-bg" id="detModal">
+    <div class="modal lg">
+      <div class="m-head"><h3 id="detHead">Chi tiết sự kiện</h3><button class="m-x" onclick="closeM('detModal')">×</button></div>
+      <div class="m-body" id="detBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL QUÉT QR ĐĂNG KÝ NHANH -->
+  <div class="modal-bg" id="qrModal">
+    <div class="modal" style="max-width:410px;">
+      <div class="m-head"><h3>📱 Mã QR Đăng ký sự kiện</h3><button class="m-x" onclick="closeM('qrModal')">×</button></div>
+      <div class="m-body" id="qrBody" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA HỒ SƠ (KHÓA MSV & EMAIL) -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <div class="m-head"><h3>✏️ Chỉnh sửa thông tin</h3><button class="m-x" onclick="closeM('editModal')">×</button></div>
+      <div class="m-body">
+        <form onsubmit="saveProf(event)">
+          <div class="grid-2" style="gap:9px;">
+            <div class="fg"><label>🔒 MSV (Cố định)</label><input id="edMsv" disabled /></div>
+            <div class="fg"><label>🔒 Email FTU (Cố định)</label><input id="edMail" disabled /></div>
+          </div>
+          <div class="fg"><label>Họ và tên</label><input id="edName" required /></div>
+          <div class="grid-2" style="gap:9px;">
+            <div class="fg"><label>Khóa</label><select id="edCoh"><option>K65</option><option>K64</option><option>K63</option><option>K62</option><option>K61</option></select></div>
+            <div class="fg"><label>Khoa / Viện</label><select id="edFac"><option>Viện KT&amp;KDQT</option><option>Khoa Kinh tế Quốc tế</option><option>Khoa Tài chính - Ngân hàng</option><option>Khoa Quản trị Kinh doanh</option><option>Khoa Kế toán - Kiểm toán</option><option>Khoa Luật</option><option>Khoa Tiếng Anh Thương mại</option></select></div>
+          </div>
+          <div class="fg"><label>Đổi mật khẩu mới (bỏ trống nếu không đổi)</label><input type="password" id="edPw" placeholder="≥ 8 ký tự, hoa, thường, số" /><div class="err" id="eEdPw"></div></div>
+          <button class="btn btn-red" style="width:100%;">Lưu thay đổi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    const E = id => document.getElementById(id);
+
+    /* ĐỒNG HỒ THỜI GIAN THỰC ĐỒNG BỘ MỐC DEMO (CHẠY TỪNG GIÂY LIVE) */
+    const SIM_BASE = new Date("2026-12-22T11:30:00").getTime();
+    const PAGE_T0 = Date.now();
+    const nowMs = () => SIM_BASE + (Date.now() - PAGE_T0);
+
+    /* DỮ LIỆU 10 SỰ KIỆN ĐỦ 3 MỤC (1.1, 3.1, 3.2), 11 TRƯỜNG + MÔ TẢ NGẮN + DỮ LIỆU SLOT TỪ BTC */
+    const EVENTS = [
+      { id:"e1", name:"Hội thảo Sinh viên NCKH FTU — Từ Ý Tưởng Đến Công Bố Quốc Tế", desc:"Chia sẻ phương pháp chọn đề tài, xử lý dữ liệu và công bố bài báo khoa học cùng giảng viên & cựu sinh viên FTU.", org:"CLB YRC FTU", cat:"1.1", pts:2, aud:"Sinh viên toàn trường (ưu tiên K62–K65)", fmt:"Offline", date:"2026-12-26", time:"18:00 – 20:30 · T7 26/12/2026", loc:"Hội trường D201, ĐH Ngoại thương (91 Chùa Láng)", map:"", st:"upcoming", regWin:"18/12 – 23:59 24/12/2026", dl:"2026-12-24T23:59:00", slotsTotal:300, slotsLeft:32, method:"Đăng ký Google Form hoặc quét QR", regUrl:"https://forms.gle/fverse-yrc", artUrl:"https://www.facebook.com/yrc.ftu", cnt:"Học thuật & NCKH", note:"Giới hạn 300 slot đầu. Check-in & check-out đủ 2 lần để ghi nhận 2đ mục 1.1.", ico:"🔬" },
+      { id:"e2", name:"Tọa đàm Chuyên môn: Chuyển đổi số & Chuỗi cung ứng xanh", desc:"Cập nhật xu hướng Logistics xanh, ESG và ứng dụng AI trong quản trị chuỗi cung ứng toàn cầu.", org:"Viện KT&KDQT (IEB FTU)", cat:"1.1", pts:2, aud:"Sinh viên toàn trường & Viện KT&KDQT", fmt:"Hybrid", date:"2026-12-10", time:"08:30 – 11:30 · T5 10/12/2026", loc:"Phòng Hội thảo Tầng 9 Nhà A, FTU & Zoom", map:"", st:"ended", regWin:"01/12 – 08/12/2026 (Đã đóng)", dl:"2026-12-08T23:59:00", slotsTotal:200, slotsLeft:0, method:"Đăng ký qua Fanpage Viện KT&KDQT", regUrl:"https://forms.gle/fverse-ieb", artUrl:"https://ftu.edu.vn", cnt:"Học thuật & NCKH", note:"Đã kết thúc — lưu trữ trên F-verse để sinh viên xem bài tổng kết tham khảo.", ico:"🌐" },
+      { id:"e3", name:"Cuộc thi Học thuật Khởi nghiệp — Kawai Business Startup 2026", desc:"Sân chơi khởi nghiệp thường niên quy mô toàn quốc dành cho sinh viên đam mê kinh doanh và đổi mới sáng tạo.", org:"CLB TEC FTU", cat:"1.1", pts:5, aud:"Sinh viên toàn trường (đội 3–5 SV)", fmt:"Hybrid", date:"2026-12-04", time:"13:30 – 17:30 · T6 04/12/2026", loc:"Hội trường D201 & Online", map:"", st:"ended", regWin:"10/11 – 01/12/2026 (Đã hết hạn)", dl:"2026-12-01T23:59:00", slotsTotal:150, slotsLeft:0, method:"Nộp đề án qua cổng TEC FTU", regUrl:"https://forms.gle/fverse-kawai", artUrl:"https://www.facebook.com/tec.ftu", cnt:"Cuộc thi", note:"Đã hết hạn vòng Sơ loại. Đội nộp đề án hợp lệ nhận xác nhận +5đ mục 1.1.", ico:"🚀" },
+      { id:"e4", name:"Talkshow Marketing: Brand Story trong Kỷ nguyên AI & Gen Z", desc:"Gặp gỡ Creative Director & Brand Manager để giải mã chiến dịch viral và cách AI thay đổi storytelling.", org:"CLB MaC FTU", cat:"3.1", pts:2, aud:"Sinh viên toàn trường", fmt:"Offline", date:"2026-12-22", time:"18:00 – 21:00 · T3 22/12/2026", loc:"Hội trường D201, FTU Hà Nội", map:"", st:"ongoing", regWin:"12/12 – 17:30 22/12/2026", dl:"2026-12-22T17:30:00", slotsTotal:350, slotsLeft:112, method:"Đăng ký trực tiếp tại sảnh D hoặc link Form", regUrl:"https://forms.gle/fverse-mac", artUrl:"https://www.facebook.com/macftu", cnt:"Talkshow & Workshop", note:"Đang diễn ra hôm nay! Mở check-in tại sảnh D từ 17:30.", ico:"📣" },
+      { id:"e5", name:"Workshop CV, Portfolio & Management Trainee Big4 / FMCG", desc:"Sửa CV trực tiếp 1-1 cùng HR Manager, luyện phỏng vấn nhóm và lộ trình chinh phục Management Trainee.", org:"CLB HRC FTU", cat:"3.1", pts:2, aud:"Sinh viên K61–K64", fmt:"Offline", date:"2026-12-28", time:"18:00 – 20:45 · T2 28/12/2026", loc:"Tầng 3 Nhà VJCC, ĐH Ngoại thương", map:"", st:"upcoming", regWin:"19/12 – 26/12/2026", dl:"2026-12-26T23:59:00", slotsTotal:250, slotsLeft:0, method:"Điền Form trực tuyến & quét mã QR", regUrl:"https://forms.gle/fverse-hrc", artUrl:"https://www.facebook.com/hrc.ftu", cnt:"Talkshow & Workshop", note:"Giới hạn 250 SV — hiện đã kín slot. Theo dõi bài viết BTC nếu mở thêm ghế.", ico:"💼" },
+      { id:"e6", name:"Đêm Chung kết Cuộc thi Tài chính — Chứng khoán I-INVEST! 2026", desc:"Trực tiếp theo dõi màn tranh tài định giá doanh nghiệp và đầu tư chứng khoán kịch tính nhất năm của Top 5 thí sinh.", org:"CLB SIC FTU", cat:"3.1", pts:2, aud:"Sinh viên toàn trường", fmt:"Offline", date:"2027-01-05", time:"18:00 – 21:30 · T3 05/01/2027", loc:"Nhà văn hóa Q. Cầu Giấy (26 Nguyễn Phong Sắc)", map:"https://maps.google.com/?q=26+Nguyen+Phong+Sac+Cau+Giay+Ha+Noi", st:"upcoming", regWin:"20/12/2026 – 04/01/2027", dl:"2027-01-04T23:59:00", slotsTotal:500, slotsLeft:320, method:"Đặt vé khán giả Online qua Link/QR", regUrl:"https://forms.gle/fverse-sic", artUrl:"https://www.facebook.com/sic.ftu", cnt:"Cuộc thi", note:"Sự kiện ngoài trường (kèm Google Maps). Quét QR vé tại cổng để tích 3.1.", ico:"📈" },
+      { id:"e7", name:"Đêm nhạc Acoustic Chào năm mới — FTU Melody Night", desc:"Không gian âm nhạc acoustic ấm áp ngoài trời tại sân Nhà B cùng các giọng ca và band nhạc sinh viên Ngoại thương.", org:"CLB MFC FTU", cat:"3.1", pts:2, aud:"Sinh viên toàn trường", fmt:"Offline", date:"2027-01-09", time:"19:00 – 21:30 · T7 09/01/2027", loc:"Sân Nhà B, ĐH Ngoại thương", map:"", st:"upcoming", regWin:"21/12/2026 – 08/01/2027", dl:"2027-01-08T22:00:00", slotsTotal:null, slotsLeft:null, method:"Đăng ký Online nhận mã điểm danh", regUrl:"https://forms.gle/fverse-mfc", artUrl:"https://www.facebook.com/mfc.ftu", cnt:"Văn nghệ & Thể thao", note:"Không giới hạn chỗ ngồi. Quét mã QR cuối chương trình & chụp màn hình làm minh chứng.", ico:"🎸" },
+      { id:"e8", name:"Ngày hội Hiến máu Nhân đạo FTU — Happy Day XVIII", desc:"Chiến dịch hiến máu tình nguyện lớn nhất năm tại Ngoại thương — lan tỏa yêu thương và nhận trọn 5 điểm mục 3.2.", org:"Hội Sinh viên & Đội Máu FTU", cat:"3.2", pts:5, aud:"SV toàn trường đủ sức khỏe (≥ 45kg)", fmt:"Offline", date:"2027-01-04", time:"07:30 – 16:30 · T2 04/01/2027", loc:"Sảnh Nhà D, ĐH Ngoại thương", map:"", st:"upcoming", regWin:"18/12/2026 – 03/01/2027", dl:"2027-01-03T23:59:00", slotsTotal:600, slotsLeft:210, method:"Đăng ký khung giờ Online hoặc trực tiếp sảnh D", regUrl:"https://forms.gle/fverse-happyday", artUrl:"https://www.facebook.com/hsvftu", cnt:"Tình nguyện & Xã hội", note:"Hiến máu thành công cộng FULL 5đ mục 3.2! Nhớ mang CCCD & ăn sáng.", ico:"🩸" },
+      { id:"e9", name:"Chiến dịch Mùa Đông Ấm — Phân loại & Đóng gói Áo ấm Vùng cao", desc:"Cùng Đội SVTN FTU phân loại quần áo, sách vở và chuẩn bị 500 phần quà mùa đông gửi tới trẻ em vùng cao.", org:"Đội SVTN FTU", cat:"3.2", pts:2, aud:"Sinh viên toàn trường", fmt:"Offline", date:"2026-12-24", time:"08:30 – 11:30 · T5 24/12/2026", loc:"TT Hỗ trợ Thanh niên (145 Chùa Láng, Đống Đa)", map:"https://maps.google.com/?q=145+Chua+Lang+Dong+Da+Ha+Noi", st:"upcoming", regWin:"15/12 – 23:00 23/12/2026", dl:"2026-12-23T23:00:00", slotsTotal:60, slotsLeft:8, method:"Đăng ký TNV qua Google Form SVTN", regUrl:"https://forms.gle/fverse-svtn", artUrl:"https://www.facebook.com/svtnftu", cnt:"Tình nguyện & Xã hội", note:"Sắp hết hạn & sắp hết slot! Tuyển 60 TNV, mặc trang phục gọn nhẹ.", ico:"🧣" },
+      { id:"e10", name:"Webinar Online: An toàn Mạng & Tình nguyện Số cộng đồng", desc:"Trang bị kỹ năng phòng chống lừa đảo trực tuyến và hướng dẫn tham gia chiến dịch phổ cập kỹ năng số cộng đồng.", org:"Đoàn Thanh niên FTU", cat:"3.2", pts:2, aud:"Sinh viên K61–K65", fmt:"Online", date:"2026-12-29", time:"20:00 – 21:45 · T3 29/12/2026", loc:"Trực tuyến qua Zoom Meeting", map:"", st:"upcoming", regWin:"20/12 – 28/12/2026", dl:"2026-12-28T23:59:00", slotsTotal:400, slotsLeft:260, method:"Đăng ký Form bằng email @ftu.edu.vn", regUrl:"https://forms.gle/fverse-zoom", artUrl:"https://www.facebook.com/doanthanhnienftu", cnt:"Tình nguyện & Xã hội", note:"Tham gia ≥ 80% thời lượng & làm quiz cuối buổi để nhận 2đ mục 3.2.", ico:"💻" }
+    ];
+
+    const T1 = [
+      { c:"1.1", n:"Học thuật & NCKH", max:10, col:"#1D4ED8" },
+      { c:"3.1", n:"Phong trào & CLB", max:10, col:"#A61C31" },
+      { c:"3.2", n:"Tình nguyện & Xã hội", max:5, col:"#047857" }
+    ];
+    const T2 = [
+      { k:"m1", l:"Mục 1 (còn lại) — Ý thức & KQ học tập", max:10, d:8 },
+      { k:"m2", l:"Mục 2 — Chấp hành nội quy, quy chế", max:25, d:25 },
+      { k:"m3", l:"Mục 3.3 — Hoạt động chính trị, phòng chống tệ nạn", max:5, d:5 },
+      { k:"m4", l:"Mục 4 — Phẩm chất công dân & cộng đồng", max:25, d:23 },
+      { k:"m5", l:"Mục 5 — Công tác lớp, Đoàn-Hội, thành tích", max:10, d:6 }
+    ];
+    const CHEERS = [
+      "Chào FTUer! Đừng để 'Bằng Khá' lại gần em. Kiểm tra mục 1.1 & số slot còn lại ngay hôm nay nhé!",
+      "Ân oán giang hồ nuôi ta lớn, săn điểm rèn luyện dạy ta khôn — đi 1 buổi Happy Day là full 5đ mục 3.2!",
+      "Có sự kiện sắp đóng form đăng ký và sắp hết chỗ rồi đó! Mở Bảng thông minh quét QR đăng ký liền tay nha.",
+      "Đi sự kiện xong nhớ up ảnh check-in vào Kho minh chứng để cuối kỳ chấm ĐRL siêu nhàn!"
+    ];
+    const I18N = {
+      vi: { n1:"Trang chủ", n2:"Tất cả sự kiện", n3:"Lịch sự kiện", n4:"Sổ tay ĐRL", n5:"Đã lưu", hTitle:'Điểm rèn luyện của bạn, <span>để tôi lo.</span>', evHead:"Danh sách sự kiện Điểm Rèn Luyện FTU" },
+      en: { n1:"Home", n2:"All Events", n3:"Calendar", n4:"ĐRL Guide", n5:"Saved", hTitle:'Your FTU Training Points, <span>leave it to me.</span>', evHead:"FTU Training Point Events" }
+    };
+
+    const K = { ACC:"fv_acc_v2", LOC:"fv_loc_v2", TMP:"fv_tmp_v2", INT:"fv_int_v2" };
+    const S = {
+      user: null, lang: "vi", sem: "2026-1", myTab: "saved", pending: null,
+      draft: null, otp: null, tExp: null, tRes: null, fgAcc: null,
+      f: { cat:"all", reg:"all", dl:"all", slot:"all", cnt:"all", fmt:"all", date:null, q:"" },
+      listMode: "card", page: 1, perPage: 6,
+      mini: { y:2026, m:11 }, big: { y:2026, m:11 },
+      calMode: "board", sbWeekStart: "2026-12-21", sbSelDate: "2026-12-22", sbFeatIdx: 0, sbAuto: true, sbTimer: null,
+      sc: 0, scT: null, cheer: 0, fwId: null
+    };
+
+    /* SVG ARTWORK */
+    const logoSvg = s => `<svg width="${s}" height="${s}" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="url(#gL)"/><circle cx="24" cy="24" r="16" fill="none" stroke="#D9A441" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M16 14H33V19H21.5V22.5H30.5V27.2H21.5V35H16V14Z" fill="#fff"/><polygon points="34,11 36,15.5 34,17 32,15.5" fill="#D9A441"/><defs><linearGradient id="gL" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#A61C31"/><stop offset="1" stop-color="#1C1D22"/></linearGradient></defs></svg>`;
+    const mascotSvg = s => `<svg width="${s}" height="${s}" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#23191D" stroke="#D9A441" stroke-width="3"/><path d="M22 108C24 85 38 76 60 76C82 76 96 85 98 108" fill="#17181D"/><polygon points="48,76 60,104 72,76" fill="#fff"/><polygon points="57,78 63,78 65,98 60,105 55,98" fill="#A61C31"/><circle cx="77" cy="91" r="6.5" fill="#D9A441" stroke="#fff" stroke-width="1.2"/><polygon points="77,86.5 79,91 77,95.5 75,91" fill="#A61C31"/><rect x="33" y="94" width="13" height="9" rx="2" fill="#FCECEF" stroke="#A61C31"/><ellipse cx="60" cy="48" rx="21" ry="23" fill="#FAD8BC"/><path d="M38 45C37 26 49 18 63 19C76 20 83 28 82 45C78 36 72 31 60 32C49 32 43 37 38 45Z" fill="#1A1B20"/><rect x="45" y="43" width="12" height="7" rx="3" fill="rgba(255,255,255,.2)" stroke="#1C1D22" stroke-width="2"/><rect x="63" y="43" width="12" height="7" rx="3" fill="rgba(255,255,255,.2)" stroke="#1C1D22" stroke-width="2"/><line x1="57" y1="46" x2="63" y2="46" stroke="#1C1D22" stroke-width="2"/><circle cx="51" cy="46.5" r="2" fill="#1C1D22"/><circle cx="69" cy="46.5" r="2" fill="#1C1D22"/><path d="M53 58C57 62 64 62 68 57" fill="none" stroke="#6E1021" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+    function qrSvg(seed, size = 92) {
+      let h = 0, out = "";
+      for (let i = 0; i < seed.length; i++) h = ((h << 5) - h) + seed.charCodeAt(i);
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+        const corner = (r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3);
+        if (corner || ((h >> ((r*9+c)%24)) & 1) || ((r*7+c*13)%3===0)) out += `<rect x="${c*10+5}" y="${r*10+5}" width="8" height="8" rx="1.5" fill="#1C1D22"/>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="background:#fff;border-radius:10px;border:1px solid #E8E1DF;flex-shrink:0;">${out}</svg>`;
+    }
+
+    /* HELPER TRẠNG THÁI ĐĂNG KÝ (5 MỨC) + SLOT PROGRESS (3 MỨC MÀU) + COUNTDOWN LIVE */
+    function getRegMeta(ev) {
+      const ms = ev.dl ? (new Date(ev.dl).getTime() - nowMs()) : null;
+      const isClosed = ev.st === "ended" || (ms !== null && ms <= 0);
+      const hasSlot = ev.slotsTotal != null && ev.slotsTotal > 0;
+      const filled = hasSlot ? Math.max(0, ev.slotsTotal - ev.slotsLeft) : 0;
+      const pct = hasSlot ? Math.min(100, Math.round((filled / ev.slotsTotal) * 100)) : 0;
+
+      let code = "open", label = "🟢 Đang mở đơn", cls = "rs-open", prio = 2;
+      if (ev.notOpen) { code = "not_open"; label = "Chưa mở đơn"; cls = "rs-closed"; prio = 4; }
+      else if (isClosed) { code = "closed"; label = "Đã đóng đơn"; cls = "rs-closed"; prio = 5; }
+      else if (hasSlot && ev.slotsLeft <= 0) { code = "full"; label = "⛔ Hết chỗ"; cls = "rs-full"; prio = 3; }
+      else if (hasSlot && pct > 80) { code = "almost_full"; label = "🔥 Sắp hết chỗ"; cls = "rs-almost"; prio = 0; }
+      else if (ms !== null && ms <= 48 * 3600 * 1000) { code = "closing_soon"; label = "⏰ Sắp đóng đơn"; cls = "rs-soon"; prio = 1; }
+
+      const showCd = !ev.notOpen && !!ev.dl && !isClosed;
+      const barColor = pct > 80 ? "#6E1021" : pct >= 50 ? "#DC2626" : "#EC4899";
+      const canReg = !ev.notOpen && !isClosed && code !== "full";
+      return { code, label, cls, prio, ms, isClosed, hasSlot, filled, pct, showCd, barColor, canReg };
+    }
+
+    function fmtCd(ms) {
+      if (ms <= 0) return "Đã đóng đăng ký";
+      const s = Math.floor(ms / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const p = n => String(n).padStart(2, "0");
+      return d > 0 ? `${d} ngày ${p(h)}:${p(m)}:${p(sec)}` : `${p(h)}:${p(m)}:${p(sec)}`;
+    }
+
+    function slotBarHtml(ev, compact = false) {
+      const m = getRegMeta(ev);
+      if (!m.hasSlot) return "";
+      const leftTxt = ev.slotsLeft <= 0
+        ? `<b style="color:var(--danger);">Đã hết chỗ (${ev.slotsTotal}/${ev.slotsTotal})</b>`
+        : `<span>Còn <b style="color:${m.pct>80?'var(--wine)':'var(--dark)'};">${ev.slotsLeft}/${ev.slotsTotal}</b> slot</span>`;
+      const rightBadge = ev.slotsLeft <= 0
+        ? `<span class="slot-full-tag">Hết chỗ</span>`
+        : m.pct > 80
+          ? `<span class="slot-warn">🔥 Sắp hết slot</span>`
+          : `<span style="font-weight:700;color:var(--muted);">${m.pct}% đã ĐK</span>`;
+      return `<div class="slot-box" style="${compact?'padding:6px 8px;margin-bottom:6px;':''}">
+        <div class="slot-top">${leftTxt}${rightBadge}</div>
+        <div class="bar-tr" style="height:6px;"><div class="bar-fl" style="width:${m.pct}%;background:${m.barColor};"></div></div>
+      </div>`;
+    }
+
+    function cdHtml(ev, extraStyle = "") {
+      const m = getRegMeta(ev);
+      if (!m.showCd) return "";
+      return `<div class="cd-bar" style="${extraStyle}">
+        <span>⏱️ Đóng đơn sau:</span>
+        <span class="cd-time" data-cd-id="${ev.id}" data-cd-active="1">${fmtCd(m.ms)}</span>
+      </div>`;
+    }
+
+    function tickCountdowns() {
+      let needReRender = false;
+      document.querySelectorAll("[data-cd-id]").forEach(el => {
+        const ev = EVENTS.find(x => x.id === el.dataset.cdId);
+        if (!ev || !ev.dl) return;
+        const ms = new Date(ev.dl).getTime() - nowMs();
+        el.textContent = fmtCd(ms);
+        if (ms <= 0 && el.dataset.cdActive === "1") {
+          el.dataset.cdActive = "0";
+          needReRender = true;
+        }
+      });
+      const clk = E("sbClock");
+      if (clk) {
+        const d = new Date(nowMs());
+        const p = n => String(n).padStart(2, "0");
+        clk.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} · ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+      }
+      if (needReRender) {
+        refreshUI();
+        renderSmartBoard();
+      }
+    }
+
+    /* STORAGE & ACCOUNTS */
+    function getAccs() {
+      let a = JSON.parse(localStorage.getItem(K.ACC) || "null");
+      if (!a || !a.length) {
+        a = [{
+          name:"Nguyễn Minh Anh", email:"minhanh.k63@ftu.edu.vn", msv:"2311110088",
+          coh:"K63", fac:"Viện KT&KDQT", pw:"Ftu2026!", av:"",
+          sems: { "2026-1": {
+            saved:["e1","e9"], reg:{ e5:{rem:true} },
+            att:{ e2:{st:"credited",img:"",lnk:"https://ftu.edu.vn/minhchung"}, e4:{st:"submitted",img:"",lnk:"https://drive.google.com/mac"}, e8:{st:"pending",img:"",lnk:""} },
+            t2:{ m1:8, m2:25, m3:5, m4:23, m5:6 }
+          }}
+        }];
+        localStorage.setItem(K.ACC, JSON.stringify(a));
+      }
+      return a;
+    }
+    const saveAccs = a => localStorage.setItem(K.ACC, JSON.stringify(a));
+    function getSem(u = S.user) {
+      if (!u) return { saved:[], reg:{}, att:{}, t2:{} };
+      if (!u.sems) u.sems = {};
+      if (!u.sems[S.sem]) {
+        const t2 = {}; T2.forEach(x => t2[x.k] = x.d);
+        u.sems[S.sem] = { saved:[], reg:{}, att:{}, t2 };
+      }
+      return u.sems[S.sem];
+    }
+    function saveUser() {
+      if (!S.user) return;
+      const a = getAccs(), i = a.findIndex(x => x.msv === S.user.msv);
+      if (i >= 0) a[i] = S.user; else a.push(S.user);
+      saveAccs(a);
+    }
+    function setSession(u, rem = true) {
+      S.user = u;
+      if (rem) { localStorage.setItem(K.LOC, u.msv); sessionStorage.removeItem(K.TMP); }
+      else { sessionStorage.setItem(K.TMP, u.msv); localStorage.removeItem(K.LOC); }
+      refreshUI();
+    }
+    function calcDrl() {
+      const sem = getSem(), t1 = { "1.1":0, "3.1":0, "3.2":0 }, cap = { "1.1":10, "3.1":10, "3.2":5 };
+      Object.entries(sem.att || {}).forEach(([id, r]) => {
+        if (r.st === "credited") {
+          const ev = EVENTS.find(x => x.id === id);
+          if (ev) t1[ev.cat] = Math.min(cap[ev.cat], t1[ev.cat] + ev.pts);
+        }
+      });
+      const t1Tot = t1["1.1"] + t1["3.1"] + t1["3.2"];
+      let t2Tot = 0;
+      T2.forEach(x => { const v = Number(sem.t2?.[x.k] ?? x.d); t2Tot += Math.max(0, Math.min(x.max, isNaN(v)?0:v)); });
+      const tot = Math.min(100, t1Tot + t2Tot);
+      const [rank, lvl, top] = tot>=90 ? ["Xuất sắc","Rất cao","Top 8%"] : tot>=80 ? ["Tốt / Giỏi","Cao","Top 22%"] : tot>=65 ? ["Khá","Trung bình - Khá","Top 45%"] : ["Trung bình","Thấp","Cần cày thêm"];
+      return { t1, t1Tot, t2Tot, tot, rank, lvl, top };
+    }
+
+    /* GỢI Ý SỰ KIỆN PHÙ HỢP VỚI CÁC MỤC ĐRL CÒN THIẾU */
+    function getRecommendedEvents() {
+      const openList = EVENTS.filter(e => getRegMeta(e).canReg);
+      if (!S.user) {
+        // Chưa đăng nhập: chọn 1 sự kiện ưu tiên nhất cho mỗi mục 1.1, 3.1, 3.2
+        return ["1.1","3.1","3.2"].map(c => openList.find(e => e.cat === c)).filter(Boolean);
+      }
+      const d = calcDrl();
+      const missingCats = T1
+        .map(m => ({ c: m.c, miss: Math.max(0, m.max - d.t1[m.c]) }))
+        .filter(x => x.miss > 0)
+        .sort((a,b) => b.miss - a.miss);
+      const rec = [];
+      missingCats.forEach(mc => {
+        openList.filter(e => e.cat === mc.c)
+          .sort((a,b) => getRegMeta(a).prio - getRegMeta(b).prio)
+          .forEach(e => { if (!rec.includes(e)) rec.push(e); });
+      });
+      return rec.length ? rec.slice(0, 3) : openList.slice(0, 3);
+    }
+
+    /* INTRO 5 CẢNH */
+    const DUR = [4000, 6000, 4000, 6000, 5000];
+    function startIntro() { E("introEl").classList.remove("fade"); E("introEl").classList.add("active"); goScene(0); }
+    function goScene(i) {
+      clearTimeout(S.scT); S.sc = i;
+      document.querySelectorAll(".scene").forEach((el, idx) => el.classList.toggle("active", idx === i));
+      document.querySelectorAll("#introBars .intro-bar").forEach((b, idx) => {
+        const f = b.querySelector(".intro-fill");
+        f.style.transition = "none"; f.style.width = idx < i ? "100%" : "0%";
+        if (idx === i) requestAnimationFrame(() => { f.style.transition = `width ${DUR[i]}ms linear`; f.style.width = "100%"; });
+      });
+      if (i < 4) S.scT = setTimeout(() => goScene(i + 1), DUR[i]);
+    }
+    const nextScene = () => S.sc < 4 ? goScene(S.sc + 1) : endIntro(true);
+    function endIntro(openLog) {
+      clearTimeout(S.scT); localStorage.setItem(K.INT, "1");
+      E("introEl").classList.add("fade");
+      setTimeout(() => { E("introEl").classList.remove("active", "fade"); if (openLog && !S.user) openAuth("login"); }, 480);
+    }
+
+    /* FIREWORKS + FLOATING MASCOT */
+    function openFw() {
+      if (!S.user) return;
+      const d = calcDrl();
+      E("fwName").textContent = `Xin chào, ${S.user.name}!`;
+      E("fwPts").textContent = d.tot;
+      E("fwRank").textContent = `Bạn đang có ${d.tot}/100 ĐRL · Mức ${d.lvl} (${d.rank} · ${d.top})`;
+      E("fwWrap").classList.add("open");
+      const cv = E("fwCanvas"), ctx = cv.getContext("2d");
+      cv.width = innerWidth; cv.height = innerHeight;
+      const pts = [], cols = ["#D9A441","#A61C31","#FF6B81","#FFFFFF","#34D399"];
+      const boom = (x,y) => { for (let i=0;i<34;i++){ const a=Math.PI*2*i/34, sp=2+Math.random()*4.5; pts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,al:1,c:cols[i%cols.length]}); } };
+      boom(cv.width*.25, cv.height*.3); boom(cv.width*.75, cv.height*.28); boom(cv.width*.5, cv.height*.2);
+      let t = 0; cancelAnimationFrame(S.fwId);
+      (function loop(){
+        ctx.clearRect(0,0,cv.width,cv.height); t++;
+        if (t%48===0 && t<240) boom(cv.width*(.2+Math.random()*.6), cv.height*(.2+Math.random()*.3));
+        for (let i=pts.length-1;i>=0;i--){ const p=pts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=.06; p.al-=.016; if(p.al<=0){pts.splice(i,1);continue;} ctx.globalAlpha=p.al; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,7); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        if (E("fwWrap").classList.contains("open")) S.fwId = requestAnimationFrame(loop);
+      })();
+    }
+    function closeFw() {
+      cancelAnimationFrame(S.fwId); E("fwWrap").classList.remove("open"); toggleFab(true);
+      E("fabText").textContent = `Tôi ở góc này cổ vũ ${S.user.name.split(" ").pop()} cày ĐRL! Hiện tại: ${calcDrl().tot}/100đ.`;
+    }
+    const toggleFab = f => E("fabMsg").classList.toggle("open", f !== undefined ? f : !E("fabMsg").classList.contains("open"));
+    const nextCheer = () => { S.cheer = (S.cheer+1)%CHEERS.length; E("fabText").textContent = CHEERS[S.cheer]; };
+
+    /* NAVIGATION & LANG & NOTIF */
+    function goView(v) {
+      document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
+      E("v-"+v)?.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+      if (v==="events") { renderMiniCal(); renderEvents(); }
+      if (v==="calendar") { setCalMode(S.calMode); }
+      if (v==="profile") renderProfile();
+      scrollTo({ top:0, behavior:"smooth" });
+    }
+    function jumpCat(c) { resetFilters(false); S.f.cat = c; syncChips(); syncTopTabs(c); goView("events"); }
+    function toggleLang() {
+      S.lang = S.lang === "vi" ? "en" : "vi"; E("langBtn").textContent = S.lang.toUpperCase();
+      document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (I18N[S.lang][k]) el.innerHTML = I18N[S.lang][k]; });
+      toast(S.lang === "vi" ? "Đã chuyển Tiếng Việt" : "Switched to English");
+    }
+    function toggleNotif(f) {
+      const box = E("notifBox"), op = f !== undefined ? f : !box.classList.contains("open");
+      box.classList.toggle("open", op);
+      if (op) {
+        const urg = EVENTS.filter(e => getRegMeta(e).canReg).sort((a,b) => getRegMeta(a).prio - getRegMeta(b).prio).slice(0, 4);
+        E("notifCnt").textContent = urg.length;
+        E("notifList").innerHTML = urg.map(e => {
+          const m = getRegMeta(e);
+          const slotInfo = m.hasSlot ? ` · Còn ${e.slotsLeft}/${e.slotsTotal} slot` : "";
+          return `<div class="notif-item" onclick="toggleNotif(false);openDetail('${e.id}')"><b style="color:var(--red);display:block;">${m.label}${slotInfo}</b>${e.name}<div style="font-size:11px;color:var(--muted);">Mục ${e.cat} (+${e.pts}đ) · Còn ${fmtCd(m.ms)}</div></div>`;
+        }).join("");
+      }
+    }
+
+    /* AUTH (LOGIN / REGISTER / OTP / FORGOT) */
+    const openAuth = m => { setAuthMode(m); E("authModal").classList.add("open"); };
+    const closeM = id => E(id).classList.remove("open");
+    function setAuthMode(m) {
+      document.querySelectorAll(".err").forEach(x => { x.textContent=""; x.classList.remove("show"); });
+      E("fLog").style.display = m==="login" ? "block" : "none";
+      E("fReg").style.display = m==="register" ? "block" : "none";
+      E("fOtp").style.display = m==="otp" ? "block" : "none";
+      E("fFor").style.display = m==="forgot" ? "block" : "none";
+      E("authSw").style.display = (m==="login"||m==="register") ? "grid" : "none";
+      E("swLog").classList.toggle("active", m==="login");
+      E("swReg").classList.toggle("active", m==="register");
+      E("authTitle").textContent = { login:"Đăng nhập F-verse", register:"Đăng ký Sinh viên FTU", otp:"Xác thực OTP Email FTU", forgot:"Quên mật khẩu" }[m];
+    }
+    const setErr = (id, msg) => { const el = E(id); el.textContent = msg; el.classList.toggle("show", !!msg); };
+    const togEye = (id, btn) => { const i = E(id); i.type = i.type==="password"?"text":"password"; btn.textContent = i.type==="password"?"👁️":"🙈"; };
+    function evalPw() {
+      const p = E("rPw").value, ok = [p.length>=8, /[A-Z]/.test(p), /[a-z]/.test(p), /\d/.test(p)];
+      const sc = ok.filter(Boolean).length + (/[^A-Za-z0-9]/.test(p)?1:0);
+      const bar = E("pwBar"), txt = E("pwTxt");
+      if (!p) { bar.style.width="0%"; txt.textContent="Độ mạnh: Chưa nhập"; }
+      else if (sc<=2 || !ok[0]) { bar.style.width="33%"; bar.style.background="#DC2626"; txt.textContent="Độ mạnh: Yếu"; txt.style.color="#DC2626"; }
+      else if (sc<=4) { bar.style.width="68%"; bar.style.background="#D97706"; txt.textContent="Độ mạnh: Trung bình"; txt.style.color="#D97706"; }
+      else { bar.style.width="100%"; bar.style.background="#059669"; txt.textContent="Độ mạnh: Mạnh"; txt.style.color="#059669"; }
+      chkCf(); return ok.every(Boolean);
+    }
+    const chkCf = () => { const p=E("rPw").value, c=E("rCf").value; setErr("eRCf", c && p!==c ? "Mật khẩu nhập lại chưa khớp!" : ""); };
+
+    function doRegister(ev) {
+      ev.preventDefault();
+      const name=E("rName").value.trim(), email=E("rEmail").value.trim().toLowerCase(), msv=E("rMsv").value.trim();
+      const pw=E("rPw").value, cf=E("rCf").value, accs=getAccs();
+      let ok = true;
+      if (name.split(/\s+/).length<2 || /\d/.test(name)) { setErr("eRName","Nhập đầy đủ Họ tên tiếng Việt có dấu."); ok=false; } else setErr("eRName","");
+      if (!/^[a-z0-9._%+-]+@ftu\.edu\.vn$/i.test(email)) { setErr("eREmail","Bắt buộc dùng email đuôi @ftu.edu.vn."); ok=false; }
+      else if (accs.some(a=>a.email===email)) { setErr("eREmail","Email này đã được đăng ký."); ok=false; } else setErr("eREmail","");
+      if (!/^\d{10}$/.test(msv)) { setErr("eRMsv","MSV FTU phải đúng 10 chữ số."); ok=false; }
+      else if (accs.some(a=>a.msv===msv)) { setErr("eRMsv","MSV này đã tồn tại trên hệ thống."); ok=false; } else setErr("eRMsv","");
+      if (!evalPw()) { setErr("eRPw","Cần ≥ 8 ký tự, gồm chữ hoa, thường và số."); ok=false; } else setErr("eRPw","");
+      if (pw!==cf) { setErr("eRCf","Mật khẩu nhập lại chưa khớp."); ok=false; }
+      if (!E("rTerm").checked) { setErr("eRTerm","Vui lòng tích xác nhận sinh viên FTU & Điều khoản."); ok=false; } else setErr("eRTerm","");
+      if (!ok) return;
+
+      const t2 = {}; T2.forEach(x => t2[x.k] = x.d);
+      const nu = { name, email, msv, coh:E("rCoh").value, fac:E("rFac").value, pw, av:"", sems:{ "2026-1":{ saved:[], reg:{}, att:{}, t2 } } };
+      if (E("demoModeChk").checked) {
+        accs.push(nu); saveAccs(accs);
+        toast("🎉 Đăng ký thành công! Tự động đăng nhập...");
+        setTimeout(() => { closeM("authModal"); setSession(nu, true); afterLogin(true); }, 1100);
+      } else { S.draft = nu; startOtp(email); }
+    }
+    function startOtp(mail) {
+      S.otp = String(Math.floor(100000 + Math.random()*900000));
+      E("otpMail").textContent = mail; E("otpIn").value = ""; setAuthMode("otp");
+      toast(`📧 [OTP mô phỏng] Mã gửi tới ${mail}: ${S.otp}`, 6500);
+      clearInterval(S.tExp); clearInterval(S.tRes);
+      let ex = 300, rs = 60, btn = E("otpResBtn"); btn.disabled = true;
+      S.tExp = setInterval(() => { ex--; E("otpExp").textContent = `${String(Math.floor(ex/60)).padStart(2,"0")}:${String(ex%60).padStart(2,"0")}`; if(ex<=0){clearInterval(S.tExp);S.otp=null;} }, 1000);
+      S.tRes = setInterval(() => { rs--; btn.textContent = rs<=0?"Gửi lại mã OTP":`Gửi lại sau ${rs}s`; if(rs<=0){clearInterval(S.tRes);btn.disabled=false;} }, 1000);
+    }
+    function verifyOtp() {
+      if (!S.otp) return setErr("eOtp","Mã OTP đã hết hạn.");
+      if (E("otpIn").value.trim() !== S.otp) return setErr("eOtp","Mã OTP không chính xác.");
+      clearInterval(S.tExp); clearInterval(S.tRes);
+      const a = getAccs(); a.push(S.draft); saveAccs(a);
+      const u = S.draft; S.draft = null; closeM("authModal"); setSession(u, true); toast("✅ Xác thực thành công!"); afterLogin(true);
+    }
+    function doLogin(ev) {
+      ev.preventDefault();
+      const id = E("lId").value.trim().toLowerCase(), pw = E("lPw").value;
+      if (!id) return setErr("eLId","Nhập Email @ftu.edu.vn hoặc MSV.");
+      if (!pw) return setErr("eLPw","Nhập mật khẩu.");
+      const a = getAccs().find(x => x.email.toLowerCase()===id || x.msv===id);
+      if (!a) return setErr("eLId","Tài khoản chưa tồn tại trên hệ thống.");
+      if (a.pw !== pw) return setErr("eLPw","Email/MSV hoặc mật khẩu không chính xác.");
+      closeM("authModal"); setSession(a, E("lRem").checked); afterLogin(false);
+    }
+    function loginDemo() { closeM("authModal"); setSession(getAccs()[0], true); toast("⚡ Đã đăng nhập tài khoản Demo K63!"); afterLogin(false); }
+    function afterLogin(justReg) {
+      if (S.pending?.type === "save") {
+        const id = S.pending.id; S.pending = null;
+        toggleSave(id, true); openDetail(id); return;
+      }
+      goView("profile"); if (!justReg) openFw();
+    }
+    function doForgot(ev) {
+      ev.preventDefault();
+      const m = E("fgEmail").value.trim().toLowerCase();
+      if (!S.fgAcc) {
+        const a = getAccs().find(x => x.email.toLowerCase()===m);
+        if (!a) return setErr("eFgE","Không tìm thấy email FTU này.");
+        S.fgAcc = a; E("fgPwBox").style.display="block"; E("fgBtn").textContent="Đặt lại mật khẩu mới"; toast("📧 Xác nhận email thành công! Nhập mật khẩu mới.");
+      } else {
+        const p = E("fgPw").value;
+        if (p.length<8 || !/[A-Z]/.test(p) || !/[a-z]/.test(p) || !/\d/.test(p)) return setErr("eFgP","Cần ≥ 8 ký tự, chữ hoa, thường và số.");
+        const a = getAccs(), t = a.find(x => x.msv===S.fgAcc.msv); if (t) t.pw = p; saveAccs(a);
+        S.fgAcc = null; E("fgPwBox").style.display="none"; E("fgBtn").textContent="Tiếp tục khôi phục";
+        toast("✅ Đổi mật khẩu thành công!"); setAuthMode("login");
+      }
+    }
+    function logout() { S.user=null; localStorage.removeItem(K.LOC); sessionStorage.removeItem(K.TMP); refreshUI(); goView("home"); toast("Đã đăng xuất."); }
+
+    /* EVENTS HUB: FILTERS (ĐRL, TRẠNG THÁI ĐK, THỜI HẠN ĐK, SLOT CÒN LẠI), MINI CAL, CARD/TABLE, PAGINATION */
+    function initFilterChips() {
+      const make = (id, key, arr) => E(id).innerHTML = arr.map(([v,l]) => `<button class="chip ${v==="all"?"active":""}" data-v="${v}" onclick="S.f.${key}='${v}';S.page=1;syncChips();renderEvents()">${l}</button>`).join("");
+      make("fcCat","cat",[["all","Tất cả"],["1.1","Mục 1.1"],["3.1","Mục 3.1"],["3.2","Mục 3.2"]]);
+      make("fcReg","reg",[["all","Tất cả"],["open","Đang mở đơn"],["closing_soon","Sắp đóng đơn"],["almost_full","Sắp hết chỗ"],["full","Hết chỗ"],["closed","Đã đóng đơn"]]);
+      make("fcDl","dl",[["all","Tất cả"],["soon","Sắp đóng (≤ 48h)"],["valid","Còn hạn ĐK"],["expired","Đã đóng đơn"]]);
+      make("fcSlot","slot",[["all","Tất cả"],["plenty","Còn nhiều (>50%)"],["low","Sắp hết slot"],["full","Hết chỗ"]]);
+      make("fcCnt","cnt",[["all","Tất cả"],["Học thuật & NCKH","Học thuật"],["Talkshow & Workshop","Talkshow/WS"],["Cuộc thi","Cuộc thi"],["Tình nguyện & Xã hội","Tình nguyện"],["Văn nghệ & Thể thao","Văn nghệ"]]);
+      make("fcFmt","fmt",[["all","Tất cả"],["Offline","Offline"],["Online","Online"],["Hybrid","Hybrid"]]);
+    }
+    function syncChips() {
+      [["fcCat","cat"],["fcReg","reg"],["fcDl","dl"],["fcSlot","slot"],["fcCnt","cnt"],["fcFmt","fmt"]].forEach(([id,k]) =>
+        document.querySelectorAll(`#${id} .chip`).forEach(b => b.classList.toggle("active", b.dataset.v === S.f[k]))
+      );
+    }
+    const syncTopTabs = t => document.querySelectorAll("#topTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+    function setTopTab(t) {
+      resetFilters(false);
+      if (["1.1","3.1","3.2"].includes(t)) S.f.cat = t;
+      else if (t === "rs_soon") S.f.reg = "closing_soon";
+      else if (t === "rs_almost") S.f.reg = "almost_full";
+      else if (t === "rs_open") S.f.reg = "open";
+      else if (t === "ended") S.f.reg = "closed";
+      syncChips(); syncTopTabs(t); renderEvents();
+    }
+    function resetFilters(rr = true) {
+      S.f = { cat:"all", reg:"all", dl:"all", slot:"all", cnt:"all", fmt:"all", date:null, q:"" }; S.page = 1;
+      if (E("evSearch")) E("evSearch").value = "";
+      E("clrDateBtn").style.display = "none"; syncChips(); syncTopTabs("all");
+      if (rr) { renderMiniCal(); renderEvents(); }
+    }
+    const stHtml = st => st==="ongoing" ? `<span class="st st-ongoing">● Đang diễn ra</span>` : st==="upcoming" ? `<span class="st st-upcoming">⏳ Sắp diễn ra</span>` : `<span class="st st-ended">📁 Đã kết thúc</span>`;
+    const isSaved = id => S.user ? getSem().saved.includes(id) : false;
+
+    function cardHtml(ev) {
+      const c = ev.cat.replace(".",""), sv = isSaved(ev.id), m = getRegMeta(ev);
+      const end = m.isClosed;
+      return `<article class="ev-card ${end?"ended":""}">
+        <div class="poster p-${c}" onclick="openDetail('${ev.id}')">
+          <div class="p-ico">${ev.ico}</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;position:relative;z-index:2;">
+            <span class="rs ${m.cls}">${m.label}</span>
+            <span style="background:#fff;color:var(--dark);padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;">Mục ${ev.cat} · +${ev.pts}đ</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;position:relative;z-index:2;opacity:.95;"><span>${ev.org}</span><span>${ev.fmt}</span></div>
+        </div>
+        <div class="ev-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+            <span class="ev-org">${ev.org}</span>
+            <span class="tag t-${c}">Mục ${ev.cat}</span>
+          </div>
+          <h3 class="ev-title" onclick="openDetail('${ev.id}')">${ev.name}</h3>
+          <p class="ev-desc">${ev.desc}</p>
+          <ul class="ev-info">
+            <li>🗓️ ${ev.time}</li>
+            <li>📍 ${ev.loc}${ev.map?`<a class="map-a" href="${ev.map}" target="_blank" onclick="event.stopPropagation()">[Maps ↗]</a>`:""}</li>
+          </ul>
+          ${slotBarHtml(ev)}
+          ${cdHtml(ev)}
+          ${end ? `<div style="font-size:11.5px;color:var(--muted);background:#EFEFEF;padding:6px 9px;border-radius:7px;margin-bottom:9px;">Đã đóng đơn đăng ký — vẫn mở bài viết BTC để tham khảo.</div>` : ""}
+          <div class="ev-foot">
+            <button class="btn ${m.canReg?"btn-red":"btn-out"} btn-sm" style="flex:1;" onclick="openDetail('${ev.id}')">${m.canReg?"Đăng ký & Chi tiết":(m.code==="full"?"Hết chỗ · Xem":"Xem chi tiết")}</button>
+            <button class="btn btn-blush btn-sm" title="Quét mã QR đăng ký" onclick="openQr('${ev.id}')">📱 QR</button>
+            <button class="btn ${sv?"btn-blush":"btn-out"} btn-sm" onclick="toggleSave('${ev.id}')">${sv?"❤️":"🤍"}</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderEvents() {
+      const f = S.f, q = f.q.trim().toLowerCase();
+      let list = EVENTS.filter(e => {
+        const m = getRegMeta(e);
+        if (f.cat !== "all" && e.cat !== f.cat) return false;
+        if (f.reg !== "all" && m.code !== f.reg) return false;
+        if (f.dl === "soon" && !(m.showCd && m.ms <= 48*3600*1000)) return false;
+        if (f.dl === "valid" && !m.showCd) return false;
+        if (f.dl === "expired" && !m.isClosed) return false;
+        if (f.slot === "plenty" && !(m.hasSlot && m.pct < 50 && !m.isClosed)) return false;
+        if (f.slot === "low" && !(m.hasSlot && m.pct > 80 && e.slotsLeft > 0 && !m.isClosed)) return false;
+        if (f.slot === "full" && !(m.hasSlot && e.slotsLeft <= 0)) return false;
+        if (f.cnt !== "all" && e.cnt !== f.cnt) return false;
+        if (f.fmt !== "all" && e.fmt !== f.fmt) return false;
+        if (f.date && e.date !== f.date) return false;
+        if (q && !`${e.name} ${e.org} ${e.loc} ${e.cnt} ${e.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const sort = E("evSort")?.value || "smart";
+      list.sort((a,b) => {
+        const ma = getRegMeta(a), mb = getRegMeta(b);
+        if (sort === "pts") return b.pts - a.pts;
+        if (sort === "date") return a.date.localeCompare(b.date);
+        if (sort === "slot") {
+          const sa = ma.hasSlot && ma.canReg ? a.slotsLeft : 99999;
+          const sb = mb.hasSlot && mb.canReg ? b.slotsLeft : 99999;
+          return sa - sb;
+        }
+        return (ma.prio - mb.prio) || ((ma.ms ?? 9e15) - (mb.ms ?? 9e15));
+      });
+
+      E("vwCard").classList.toggle("active", S.listMode==="card");
+      E("vwTbl").classList.toggle("active", S.listMode==="table");
+      E("evCountTxt").textContent = `Tìm thấy ${list.length} sự kiện${f.date?` ngày ${f.date}`:""}`;
+
+      const cOpen = list.filter(x => getRegMeta(x).canReg).length;
+      const cUrg = list.filter(x => ["closing_soon","almost_full"].includes(getRegMeta(x).code)).length;
+      const cClosed = list.filter(x => ["closed","full"].includes(getRegMeta(x).code)).length;
+      E("evStPills").innerHTML = `<span class="rs rs-open">${cOpen} Đang mở ĐK</span><span class="rs rs-almost">${cUrg} Sắp đóng / Sắp hết slot</span><span class="rs rs-closed">${cClosed} Hết chỗ / Đã đóng</span>`;
+
+      const pages = Math.max(1, Math.ceil(list.length / S.perPage));
+      if (S.page > pages) S.page = pages;
+      const st = (S.page - 1) * S.perPage, items = list.slice(st, st + S.perPage);
+      const box = E("evListBox");
+      if (!items.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;padding:36px;"><h3>Không có sự kiện khớp bộ lọc</h3><button class="btn btn-red btn-sm" style="margin-top:10px;" onclick="resetFilters()">Đặt lại bộ lọc</button></div>`;
+      } else if (S.listMode === "card") {
+        box.innerHTML = `<div class="grid-2">${items.map(cardHtml).join("")}</div>`;
+      } else {
+        box.innerHTML = `<div class="tbl-wrap"><table class="ev-tbl"><thead><tr><th>Sự kiện</th><th>Mục ĐRL</th><th>Slot &amp; Đếm ngược</th><th>Thời gian / Địa điểm</th><th>Trạng thái ĐK</th><th>Thao tác</th></tr></thead><tbody>${items.map(e=>{
+          const m = getRegMeta(e);
+          return `<tr style="${m.isClosed?"opacity:.65":""}">
+            <td><b style="cursor:pointer;" onclick="openDetail('${e.id}')">${e.name}</b><br><small style="color:var(--muted);">${e.org}</small></td>
+            <td><span class="tag t-${e.cat.replace(".","")}">Mục ${e.cat} (+${e.pts}đ)</span></td>
+            <td>${m.hasSlot?`<b>${e.slotsLeft}/${e.slotsTotal}</b> slot<br>`:""}${m.showCd?`<small style="color:var(--wine);font-weight:700;" data-cd-id="${e.id}" data-cd-active="1">${fmtCd(m.ms)}</small>`:`<small style="color:var(--muted);">Đã đóng</small>`}</td>
+            <td>${e.time}<br><small style="color:var(--muted);">${e.loc}</small></td>
+            <td><span class="rs ${m.cls}">${m.label}</span></td>
+            <td style="white-space:nowrap;"><button class="btn btn-red btn-sm" onclick="openDetail('${e.id}')">Chi tiết</button> <button class="btn btn-blush btn-sm" onclick="openQr('${e.id}')">QR</button></td>
+          </tr>`;
+        }).join("")}</tbody></table></div>`;
+      }
+      let pb = `<button class="p-btn" ${S.page<=1?"disabled":""} onclick="S.page--;renderEvents()">«</button>`;
+      for (let i=1;i<=pages;i++) pb += `<button class="p-btn ${i===S.page?"active":""}" onclick="S.page=${i};renderEvents()">${i}</button>`;
+      pb += `<button class="p-btn" ${S.page>=pages?"disabled":""} onclick="S.page++;renderEvents()">»</button>`;
+      E("evPager").innerHTML = `<span>Hiển thị <b>${list.length?st+1:0}–${Math.min(st+S.perPage,list.length)}</b> / <b>${list.length}</b> sự kiện (Trang ${S.page}/${pages})</span><div style="display:flex;gap:5px;">${pb}</div>`;
+    }
+
+    function shiftCal(which, d) {
+      const o = S[which]; o.m += d;
+      if (o.m < 0) { o.m = 11; o.y--; } if (o.m > 11) { o.m = 0; o.y++; }
+      which === "mini" ? renderMiniCal() : renderBigCal();
+    }
+    function renderMiniCal() {
+      const { y, m } = S.mini; E("miniTitle").textContent = `Tháng ${m+1} / ${y}`;
+      const fd = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m+1, 0).getDate(), ds = new Set(EVENTS.map(e => e.date));
+      let h = ["T2","T3","T4","T5","T6","T7","CN"].map(w => `<span class="cal-w">${w}</span>`).join("");
+      for (let i=0;i<fd;i++) h += `<span></span>`;
+      for (let d=1;d<=dim;d++) {
+        const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        h += `<button class="cal-d ${iso==="2026-12-22"?"today":""} ${ds.has(iso)?"has":""} ${S.f.date===iso?"sel":""}" onclick="pickMiniDate('${iso}')">${d}</button>`;
+      }
+      E("miniDays").innerHTML = h;
+    }
+    function pickMiniDate(iso) { S.f.date = S.f.date===iso ? null : iso; E("clrDateBtn").style.display = S.f.date?"inline-flex":"none"; S.page=1; renderMiniCal(); renderEvents(); }
+    function renderBigCal() {
+      const { y, m } = S.big; E("bigTitle").textContent = `Tháng ${m+1} / ${y}`;
+      const fd = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m+1, 0).getDate();
+      let h = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","CN"].map(w => `<div class="big-h">${w}</div>`).join("");
+      for (let i=0;i<fd;i++) h += `<div class="big-c" style="opacity:.4;border-style:dashed;"></div>`;
+      for (let d=1;d<=dim;d++) {
+        const iso = `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`, list = EVENTS.filter(e => e.date===iso);
+        h += `<div class="big-c ${iso==="2026-12-22"?"today":""}"><small style="font-weight:800;color:var(--muted);">${d}${iso==="2026-12-22"?" · Nay":""}</small>${list.map(e=>`<div class="big-ev t-${e.cat.replace(".","")}" onclick="openDetail('${e.id}')">[${e.cat}] ${e.name}</div>`).join("")}</div>`;
+      }
+      E("bigCal").innerHTML = h;
+    }
+
+    /* GIAO DIỆN BẢNG THÔNG MINH FTU (ĐỒNG BỘ TRONG TAB LỊCH SỰ KIỆN) */
+    function parseIso(iso) { const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d); }
+    function toIso(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+    function addDays(iso, n) { const d = parseIso(iso); d.setDate(d.getDate() + n); return toIso(d); }
+    function fmtVnShort(iso) { const [,m,d] = iso.split("-"); return `${d}/${m}`; }
+
+    function setCalMode(mode) {
+      S.calMode = mode;
+      E("calBtnBoard").classList.toggle("active", mode === "board");
+      E("calBtnMonth").classList.toggle("active", mode === "month");
+      E("calBoardWrap").style.display = mode === "board" ? "block" : "none";
+      E("calMonthWrap").style.display = mode === "month" ? "block" : "none";
+      if (mode === "board") renderSmartBoard();
+      else renderBigCal();
+    }
+
+    function shiftWeek(delta) {
+      S.sbWeekStart = addDays(S.sbWeekStart, delta);
+      const weekDates = Array.from({length:7}, (_,i) => addDays(S.sbWeekStart, i));
+      const firstHas = weekDates.find(iso => EVENTS.some(e => e.date === iso));
+      S.sbSelDate = firstHas || null;
+      renderSmartBoard();
+    }
+    function selectSbDay(iso) { S.sbSelDate = iso; renderSmartBoard(); }
+    function toggleSbAuto() {
+      S.sbAuto = !S.sbAuto;
+      E("sbPauseBtn").textContent = S.sbAuto ? "⏸ Tự động xoay" : "▶ Tiếp tục xoay";
+    }
+    function getSbFeaturedList() {
+      return EVENTS.filter(e => getRegMeta(e).canReg).sort((a,b) => getRegMeta(a).prio - getRegMeta(b).prio).slice(0, 5);
+    }
+    function goSbFeat(idx) {
+      const list = getSbFeaturedList(); if (!list.length) return;
+      S.sbFeatIdx = (idx + list.length) % list.length;
+      renderSbFeatured();
+    }
+
+    function renderSbFeatured() {
+      const list = getSbFeaturedList();
+      if (!list.length) { E("sbFeaturedBox").innerHTML = ""; return; }
+      if (S.sbFeatIdx >= list.length) S.sbFeatIdx = 0;
+      const ev = list[S.sbFeatIdx], m = getRegMeta(ev), c = ev.cat.replace(".","");
+      E("sbDots").innerHTML = list.map((_,i) => `<button class="sb-dot ${i===S.sbFeatIdx?"active":""}" onclick="goSbFeat(${i})"></button>`).join("");
+      E("sbFeaturedBox").innerHTML = `<div class="sb-feat">
+        <div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+            <span class="rs ${m.cls}">${m.label}</span>
+            <span class="tag t-${c}">Mục ${ev.cat} · +${ev.pts}đ</span>
+            <span style="font-size:12px;color:var(--gold);font-weight:700;">${ev.org}</span>
+          </div>
+          <h3 style="font-size:19px;line-height:1.3;margin-bottom:6px;cursor:pointer;" onclick="openDetail('${ev.id}')">${ev.name}</h3>
+          <p style="font-size:12.8px;color:rgba(255,255,255,.8);margin-bottom:10px;">${ev.desc}</p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.2px;color:rgba(255,255,255,.9);margin-bottom:11px;">
+            <span>🗓️ ${ev.time}</span>
+            <span>📍 ${ev.loc}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:center;">
+            ${m.hasSlot ? `<div style="background:rgba(255,255,255,.1);padding:8px 10px;border-radius:9px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;">
+                <span>Còn <b style="color:var(--gold);">${ev.slotsLeft}/${ev.slotsTotal}</b> slot</span>
+                <span>${m.pct > 80 ? "🔥 Sắp hết slot" : `${m.pct}% đã ĐK`}</span>
+              </div>
+              <div class="bar-tr" style="height:6px;background:rgba(255,255,255,.18);"><div class="bar-fl" style="width:${m.pct}%;background:${m.pct>80?'#F59E0B':m.barColor};"></div></div>
+            </div>` : ""}
+            ${cdHtml(ev, "margin-bottom:0;")}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-red btn-sm" onclick="openDetail('${ev.id}')">Xem chi tiết &amp; Đăng ký</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff;" onclick="goSbFeat(${S.sbFeatIdx-1})">‹ Sự kiện trước</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff;" onclick="goSbFeat(${S.sbFeatIdx+1})">Sự kiện tiếp ›</button>
+          </div>
+        </div>
+        <div class="sb-qr-panel" style="background:#fff;color:var(--dark);min-width:136px;">
+          ${qrSvg(ev.id, 108)}
+          <b style="font-size:11px;color:var(--wine);">Quét QR đăng ký</b>
+          <small style="font-size:10px;color:var(--muted);">Chuyển thẳng tới F-verse</small>
+        </div>
+      </div>`;
+    }
+
+    function renderSmartBoard() {
+      const daysLbl = ["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7","Chủ nhật"];
+      const weekDates = Array.from({length:7}, (_,i) => addDays(S.sbWeekStart, i));
+      E("sbWeekRange").textContent = `${fmtVnShort(weekDates[0])} – ${fmtVnShort(weekDates[6])}/${weekDates[6].slice(0,4)}`;
+      renderSbFeatured();
+
+      E("sbWeekGrid").innerHTML = weekDates.map((iso, idx) => {
+        const evs = EVENTS.filter(e => e.date === iso);
+        const isSel = S.sbSelDate === iso;
+        const isToday = iso === "2026-12-22";
+        const dots = evs.map(e => `<span style="width:7px;height:7px;border-radius:50%;background:${e.cat==='1.1'?'#60A5FA':e.cat==='3.1'?'#FB7185':'#34D399'};display:inline-block;"></span>`).join("");
+        return `<button class="sb-day ${isSel?"active":""} ${isToday?"today-d":""}" onclick="selectSbDay('${iso}')">
+          <span style="font-size:11px;opacity:.82;font-weight:700;">${daysLbl[idx]}${isToday?" · Nay":""}</span>
+          <b style="font-size:17px;">${fmtVnShort(iso)}</b>
+          <span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:700;">${evs.length} sự kiện</span>
+          <div style="display:flex;gap:4px;min-height:8px;">${dots}</div>
+        </button>`;
+      }).join("");
+
+      const targetEvs = S.sbSelDate
+        ? EVENTS.filter(e => e.date === S.sbSelDate)
+        : EVENTS.filter(e => weekDates.includes(e.date)).sort((a,b) => a.date.localeCompare(b.date));
+
+      E("sbDayHead").textContent = S.sbSelDate
+        ? `📋 VÙNG 3 · EVENT DETAILS — NGÀY ${fmtVnShort(S.sbSelDate)}/${S.sbSelDate.slice(0,4)} (${targetEvs.length} SỰ KIỆN)`
+        : `📋 VÙNG 3 · EVENT DETAILS — CẢ TUẦN ${fmtVnShort(weekDates[0])} – ${fmtVnShort(weekDates[6])} (${targetEvs.length} SỰ KIỆN)`;
+
+      const box = E("sbDayList");
+      if (!targetEvs.length) {
+        box.innerHTML = `<div style="background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:24px;text-align:center;color:rgba(255,255,255,.8);font-size:13px;">
+          Không có sự kiện diễn ra vào ngày ${fmtVnShort(S.sbSelDate)}. Hãy chạm vào các ngày có chấm màu hoặc bấm <b>"Xem tất cả sự kiện trong tuần"</b>!
+        </div>`;
+      } else {
+        box.innerHTML = targetEvs.map(ev => {
+          const m = getRegMeta(ev), c = ev.cat.replace(".","");
+          return `<div class="sb-ev-row" style="border-left-color:${ev.cat==='1.1'?'#1D4ED8':ev.cat==='3.1'?'#A61C31':'#047857'};">
+            <div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+                <span class="rs ${m.cls}">${m.label}</span>
+                <span class="tag t-${c}">Mục ${ev.cat} · +${ev.pts}đ</span>
+                <span class="tag t-n">${ev.fmt}</span>
+                <b style="font-size:12px;color:var(--red);">${ev.org}</b>
+              </div>
+              <h4 style="font-size:15.5px;margin-bottom:5px;cursor:pointer;" onclick="openDetail('${ev.id}')">${ev.name}</h4>
+              <div style="font-size:12.2px;color:var(--sub);display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+                <span>🗓️ ${ev.time}</span>
+                <span>📍 ${ev.loc}</span>
+                <span>⏳ Hạn ĐK: ${ev.regWin}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;align-items:center;">
+                ${slotBarHtml(ev, true)}
+                ${cdHtml(ev, "margin-bottom:6px;")}
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;">
+                <button class="btn ${m.canReg?"btn-red":"btn-out"} btn-sm" onclick="openDetail('${ev.id}')">Xem chi tiết &amp; Đăng ký</button>
+                <button class="btn btn-out btn-sm" onclick="toggleSave('${ev.id}')">${isSaved(ev.id)?"❤️ Đã lưu":"🤍 Lưu lịch"}</button>
+              </div>
+            </div>
+            <div class="sb-qr-panel">
+              ${qrSvg(ev.id, 84)}
+              <b style="font-size:10.5px;color:var(--wine);">Quét QR sự kiện</b>
+              <button class="btn btn-blush btn-sm" style="padding:3px 8px;font-size:10.5px;" onclick="openQr('${ev.id}')">Phóng to QR</button>
+            </div>
+          </div>`;
+        }).join("");
+      }
+    }
+
+    /* MODAL QR NHANH */
+    function openQr(id) {
+      const ev = EVENTS.find(e => e.id === id); if (!ev) return;
+      const m = getRegMeta(ev);
+      E("qrBody").innerHTML = `
+        <span class="rs ${m.cls}" style="margin-bottom:8px;">${m.label}</span>
+        <h4 style="font-size:15.5px;margin:4px 0 4px;">${ev.name}</h4>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">${ev.org} · Mục ${ev.cat} (+${ev.pts}đ)</p>
+        <div style="display:flex;justify-content:center;margin-bottom:12px;">${qrSvg(ev.id, 176)}</div>
+        ${slotBarHtml(ev, true)}
+        ${cdHtml(ev)}
+        <p style="font-size:12px;color:var(--sub);margin:8px 0 12px;">Quét mã QR bằng điện thoại để chuyển thẳng đến trang đăng ký riêng của sự kiện trên F-verse.</p>
+        <div style="display:flex;gap:8px;">
+          ${m.canReg ? `<button class="btn btn-red" style="flex:1;" onclick="regEv('${ev.id}')">🚀 Mở trang đăng ký ↗</button>` : `<button class="btn" style="flex:1;" disabled>${m.code==="full"?"Đã hết chỗ":"Đã đóng đăng ký"}</button>`}
+          <button class="btn btn-out" onclick="closeM('qrModal');openDetail('${ev.id}')">Chi tiết</button>
+        </div>`;
+      E("qrModal").classList.add("open");
+    }
+
+    function openDetail(id) {
+      const ev = EVENTS.find(e => e.id===id); if (!ev) return;
+      const sv = isSaved(id), m = getRegMeta(ev), end = m.isClosed, c = ev.cat.replace(".","");
+      const sem = getSem(), isReg = S.user && sem.reg[id], isAtt = S.user && sem.att[id];
+      E("detHead").textContent = `Chi tiết sự kiện · Mục ${ev.cat}`;
+      E("detBody").innerHTML = `
+        <div class="poster p-${c}" style="height:135px;border-radius:13px;${end?"filter:grayscale(85%);opacity:.75":""}">
+          <div class="p-ico">${ev.ico}</div>
+          <div style="display:flex;justify-content:space-between;position:relative;z-index:2;gap:8px;flex-wrap:wrap;">
+            <span class="rs ${m.cls}">${m.label}</span>
+            <span class="tag" style="background:#fff;color:var(--dark);">Mục ${ev.cat} · +${ev.pts}đ</span>
+          </div>
+          <div style="position:relative;z-index:2;"><small>${ev.org}</small><h3 style="font-size:17px;line-height:1.3;">${ev.name}</h3></div>
+        </div>
+        <div style="margin-top:12px;">
+          ${slotBarHtml(ev)}
+          ${cdHtml(ev)}
+        </div>
+        <div class="specs">
+          <div class="sp"><div class="sp-l">1. Tên sự kiện</div><b>${ev.name}</b></div>
+          <div class="sp"><div class="sp-l">2. Mục ĐRL</div><span class="tag t-${c}">Mục ${ev.cat} (+${ev.pts}đ)</span></div>
+          <div class="sp"><div class="sp-l">3. Đối tượng tham gia</div>${ev.aud}</div>
+          <div class="sp"><div class="sp-l">4. Hình thức tham gia</div><b>${ev.fmt}</b></div>
+          <div class="sp"><div class="sp-l">5. Thời gian diễn ra</div>${ev.time}</div>
+          <div class="sp"><div class="sp-l">6. Địa điểm diễn ra</div>${ev.loc}${ev.map?`<br><a class="map-a" href="${ev.map}" target="_blank">📍 Mở Google Maps ↗</a>`:""}</div>
+          <div class="sp"><div class="sp-l">7. Trạng thái</div>${stHtml(ev.st)} <span class="rs ${m.cls}" style="margin-left:4px;">${m.label}</span></div>
+          <div class="sp"><div class="sp-l">8. Thời hạn đăng ký</div>${ev.regWin}<br><b style="color:${end?"var(--muted)":"var(--wine)"};font-size:11.5px;">⏳ ${m.showCd ? fmtCd(m.ms) : "Đã đóng đơn"}</b></div>
+          <div class="sp full"><div class="sp-l">10. Bài viết của BTC</div><a class="map-a" href="${ev.artUrl}" target="_blank">${ev.artUrl} ↗</a></div>
+          <div class="sp full"><div class="sp-l">11. Ghi chú</div>${ev.note}</div>
+        </div>
+        <div class="qr-box">
+          ${qrSvg(ev.id)}
+          <div style="flex:1;">
+            <div class="sp-l" style="color:var(--wine);">9. Cách thức đăng ký &amp; Mã QR</div>
+            <p style="font-size:12.5px;margin-bottom:9px;">${ev.method}</p>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              ${!m.canReg ? `<button class="btn btn-sm" disabled>${m.code==="full"?"Đã hết slot đăng ký":"Đã đóng đăng ký"}</button>` : `<button class="btn btn-red btn-sm" onclick="regEv('${ev.id}')">${isReg?"✓ Mở lại Form ĐK ↗":"🚀 Đăng ký ngay ↗"}</button>`}
+              <button class="btn ${sv?"btn-blush":"btn-out"} btn-sm" onclick="toggleSave('${ev.id}')">${sv?"❤️ Đã lưu":"🤍 Lưu"}</button>
+              <button class="btn btn-dark btn-sm" onclick="markAtt('${ev.id}')">${isAtt?"✅ Đã tham gia":"📎 Đã tham gia"}</button>
+            </div>
+          </div>
+        </div>`;
+      E("detModal").classList.add("open");
+    }
+
+    function toggleSave(id, silent = false) {
+      if (!S.user) { S.pending = { type:"save", id }; toast("🔐 Đăng nhập FTU — F-verse sẽ tự lưu và quay lại đúng sự kiện này!"); openAuth("login"); return; }
+      const sv = getSem().saved, i = sv.indexOf(id);
+      if (i >= 0) { sv.splice(i,1); if(!silent) toast("Đã bỏ lưu sự kiện."); }
+      else { sv.push(id); if(!silent) toast("❤️ Đã lưu sự kiện kèm đếm ngược & nhắc hạn!"); }
+      saveUser(); refreshUI();
+      if (E("detModal").classList.contains("open")) openDetail(id);
+      if (S.calMode === "board") renderSmartBoard();
+    }
+    function regEv(id) {
+      const ev = EVENTS.find(e => e.id===id); if (!ev) return;
+      window.open(ev.regUrl, "_blank");
+      if (S.user) { getSem().reg[id] = { rem:true }; saveUser(); refreshUI(); if (E("detModal").classList.contains("open")) openDetail(id); toast("📝 Đã lưu vào tab 'Đã đăng ký' kèm nhắc lịch!"); }
+    }
+    function markAtt(id) {
+      if (!S.user) { S.pending = { type:"save", id }; openAuth("login"); return; }
+      const att = getSem().att;
+      if (!att[id]) { att[id] = { st:"pending", img:"", lnk:"" }; saveUser(); refreshUI(); }
+      closeM("detModal"); S.myTab = "attended"; goView("profile"); toast("✅ Đã thêm vào 'Đã tham gia & Minh chứng'!");
+    }
+
+    /* PROFILE: 3 BLOCKS + 2-TIER ĐRL + GỢI Ý MỤC THIẾU + EVIDENCE */
+    function renderProfile() {
+      const logged = !!S.user;
+      E("profGuest").style.display = logged ? "none" : "block";
+      E("profLogged").style.display = logged ? "block" : "none";
+      if (!logged) return;
+      const u = S.user, ini = u.name.split(/\s+/).slice(-2).map(w=>w[0]).join("").toUpperCase();
+      E("pAv").innerHTML = u.av ? `<img src="${u.av}"/>` : ini;
+      E("pName").textContent = u.name; E("pEmail").textContent = u.email;
+      E("pMsv").textContent = u.msv; E("pCoh").textContent = u.coh; E("pFac").textContent = u.fac;
+      E("semSel").value = S.sem;
+
+      const d = calcDrl();
+      E("pTot").textContent = d.tot; E("pRank").textContent = `Xếp loại: ${d.rank} · ${d.top}`;
+      E("pT1").textContent = d.t1Tot; E("pT2").textContent = d.t2Tot;
+
+      E("t1Grid").innerHTML = T1.map(m => {
+        const cur = d.t1[m.c], pct = Math.min(100, Math.round(cur/m.max*100)), miss = Math.max(0, m.max-cur);
+        return `<div style="border:1.5px solid var(--border);border-radius:12px;padding:13px;background:var(--off);display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag t-${m.c.replace(".","")}">Mục ${m.c}</span><b style="color:${m.col};font-size:16px;">${cur}/${m.max}đ</b></div>
+            <b style="display:block;font-size:13px;margin:6px 0 8px;">${m.n}</b>
+            <div class="bar-tr"><div class="bar-fl" style="width:${pct}%;background:${m.col};"></div></div>
+            <small style="display:block;margin-top:6px;font-weight:700;color:${miss?"#B45309":"#047857"};">${miss?`⚠️ Còn thiếu ${miss} điểm`:"✓ Đã đủ điểm tối đa"}</small>
+          </div>
+          <button class="btn btn-out btn-sm" style="width:100%;" onclick="jumpCat('${m.c}')">🧭 Tìm sự kiện ${m.c}</button>
+        </div>`;
+      }).join("");
+
+      const recs = getRecommendedEvents();
+      E("profRecStrip").innerHTML = `<b style="color:var(--wine);display:block;margin-bottom:6px;">🎯 Gợi ý sự kiện đang mở phù hợp với các mục ĐRL bạn còn thiếu:</b>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">${recs.map(e => {
+          const m = getRegMeta(e);
+          return `<button class="btn btn-out btn-sm" onclick="openDetail('${e.id}')" style="font-size:11.5px;">[${e.cat} +${e.pts}đ] ${e.name.slice(0,32)}… · ${m.hasSlot?`Còn ${e.slotsLeft} slot`:m.label}</button>`;
+        }).join("")}</div>`;
+
+      const sem = getSem();
+      E("t2List").innerHTML = T2.map(x => `<div class="t2-row"><span>${x.l}</span><div><input type="number" min="0" max="${x.max}" value="${sem.t2?.[x.k]??x.d}" onchange="updT2('${x.k}',this.value,${x.max})" /> / ${x.max}đ</div></div>`).join("");
+      renderMyEvs();
+    }
+    function updT2(k, v, max) { getSem().t2[k] = Math.max(0, Math.min(max, Number(v)||0)); saveUser(); renderProfile(); }
+    function renderMyEvs() {
+      const sem = getSem(), sv = sem.saved||[], rg = Object.keys(sem.reg||{}), at = Object.keys(sem.att||{});
+      E("cSav").textContent = sv.length; E("cReg").textContent = rg.length; E("cAtt").textContent = at.length;
+      document.querySelectorAll(".my-tab").forEach(b => b.classList.toggle("active", b.dataset.mt === S.myTab));
+      const box = E("myEvBox");
+      if (S.myTab === "saved") {
+        box.innerHTML = sv.length ? sv.map(id => {
+          const e = EVENTS.find(x=>x.id===id); if(!e) return "";
+          const m = getRegMeta(e);
+          return `<div class="my-item" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+            <div>
+              <span class="tag t-${e.cat.replace(".","")}">Mục ${e.cat} (+${e.pts}đ)</span> <span class="rs ${m.cls}">${m.label}</span>
+              <b style="cursor:pointer;display:block;margin-top:4px;" onclick="openDetail('${e.id}')">${e.name}</b>
+              <div style="font-size:12px;color:var(--wine);font-weight:700;margin-top:3px;">
+                ${m.showCd ? `⏱️ Đóng form sau: <span data-cd-id="${e.id}" data-cd-active="1">${fmtCd(m.ms)}</span>` : "Đã đóng form đăng ký"}
+                ${m.hasSlot ? ` · Còn ${e.slotsLeft}/${e.slotsTotal} slot` : ""}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">${m.canReg?`<button class="btn btn-red btn-sm" onclick="regEv('${e.id}')">Đăng ký ↗</button>`:""}<button class="btn btn-blush btn-sm" onclick="openQr('${e.id}')">QR</button><button class="btn btn-out btn-sm" onclick="toggleSave('${e.id}')">Bỏ lưu</button></div>
+          </div>`;
+        }).join("") : `<p style="font-size:13px;color:var(--muted);">Chưa lưu sự kiện nào. <button class="btn btn-blush btn-sm" onclick="goView('events')">Tìm ngay</button></p>`;
+      } else if (S.myTab === "registered") {
+        box.innerHTML = rg.length ? rg.map(id => {
+          const e = EVENTS.find(x=>x.id===id), r = sem.reg[id]; if(!e) return "";
+          return `<div class="my-item" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+            <div><span class="tag t-${e.cat.replace(".","")}">Mục ${e.cat} (+${e.pts}đ)</span> <b>${e.name}</b><div style="font-size:12px;color:var(--sub);">🗓️ ${e.time} · 📍 ${e.loc}</div></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn ${r.rem?"btn-blush":"btn-out"} btn-sm" onclick="getSem().reg['${id}'].rem=!getSem().reg['${id}'].rem;saveUser();renderMyEvs()">${r.rem?"🔔 Đang nhắc lịch":"🔕 Tắt nhắc"}</button>
+              <a class="btn btn-out btn-sm" href="${e.artUrl}" target="_blank">Bài viết ↗</a>
+              <button class="btn btn-dark btn-sm" onclick="markAtt('${id}')">✓ Đã tham gia</button>
+            </div>
+          </div>`;
+        }).join("") : `<p style="font-size:13px;color:var(--muted);">Chưa có sự kiện nào trong mục Đã đăng ký.</p>`;
+      } else {
+        const bg = { pending:`<span class="st ev-pend">🟡 Chờ bổ sung minh chứng</span>`, submitted:`<span class="st ev-sub">🔵 Đã lưu minh chứng</span>`, credited:`<span class="st ev-cred">🟢 Đã cộng điểm</span>` };
+        box.innerHTML = at.length ? at.map(id => {
+          const e = EVENTS.find(x=>x.id===id), r = sem.att[id]; if(!e) return "";
+          return `<div class="my-item">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+              <div><span class="tag t-${e.cat.replace(".","")}">Mục ${e.cat} (+${e.pts}đ)</span> <b>${e.name}</b></div>${bg[r.st]}
+            </div>
+            <div class="proof-row">
+              ${r.img?`<img src="${r.img}" style="width:50px;height:50px;border-radius:7px;object-fit:cover;"/>`:""}
+              <label class="btn btn-out btn-sm" style="cursor:pointer;">📷 ${r.img?"Đổi ảnh":"Tải ảnh check-in"}<input type="file" accept="image/*" style="display:none;" onchange="upProof('${id}',event)" /></label>
+              <input value="${r.lnk||""}" placeholder="Hoặc dán link Drive/Email minh chứng..." style="flex:1;min-width:160px;padding:6px 9px;border:1px solid var(--border);border-radius:7px;font-size:12px;" onchange="saveLnk('${id}',this.value)" />
+              <button class="btn ${r.st==="credited"?"btn-out":"btn-red"} btn-sm" onclick="togCred('${id}')">${r.st==="credited"?"Hoàn tác":"✓ Đánh dấu Đã cộng điểm"}</button>
+            </div>
+          </div>`;
+        }).join("") : `<p style="font-size:13px;color:var(--muted);">Chưa có sự kiện nào trong kho Minh chứng.</p>`;
+      }
+    }
+    function upProof(id, ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const rd = new FileReader(); rd.onload = () => { const r = getSem().att[id]; r.img = rd.result; if(r.st==="pending") r.st="submitted"; saveUser(); renderProfile(); toast("🔵 Đã lưu ảnh minh chứng!"); }; rd.readAsDataURL(f);
+    }
+    function saveLnk(id, v) { const r = getSem().att[id]; r.lnk = v.trim(); if(v.trim()&&r.st==="pending") r.st="submitted"; saveUser(); renderProfile(); toast("🔵 Đã lưu link minh chứng!"); }
+    function togCred(id) { const r = getSem().att[id]; r.st = r.st==="credited" ? ((r.img||r.lnk)?"submitted":"pending") : "credited"; saveUser(); renderProfile(); toast(r.st==="credited"?"🟢 Đã tự động cộng điểm lên Tầng 1!":"Đã gỡ cộng điểm."); }
+    function upAvatar(ev) {
+      const f = ev.target.files?.[0]; if (!f || !S.user) return;
+      const rd = new FileReader(); rd.onload = () => { S.user.av = rd.result; saveUser(); refreshUI(); toast("📷 Đã cập nhật ảnh đại diện!"); }; rd.readAsDataURL(f);
+    }
+    function openEditProf() {
+      const u = S.user; E("edMsv").value=u.msv; E("edMail").value=u.email; E("edName").value=u.name; E("edCoh").value=u.coh; E("edFac").value=u.fac; E("edPw").value=""; setErr("eEdPw","");
+      E("editModal").classList.add("open");
+    }
+    function saveProf(ev) {
+      ev.preventDefault();
+      const np = E("edPw").value;
+      if (np && (np.length<8 || !/[A-Z]/.test(np) || !/[a-z]/.test(np) || !/\d/.test(np))) return setErr("eEdPw","Mật khẩu mới cần ≥ 8 ký tự, chữ hoa, thường và số.");
+      S.user.name = E("edName").value.trim(); S.user.coh = E("edCoh").value; S.user.fac = E("edFac").value; if (np) S.user.pw = np;
+      saveUser(); closeM("editModal"); refreshUI(); toast("✅ Đã lưu thông tin hồ sơ!");
+    }
+
+    /* GLOBAL REFRESH & TOAST */
+    let toastT = null;
+    function toast(msg, ms = 3200) { const t = E("toastEl"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+    function refreshUI() {
+      const u = S.user;
+      E("navSaved").textContent = u ? getSem().saved.length : 0;
+      if (u) {
+        const ini = u.name.split(/\s+/).slice(-2).map(w=>w[0]).join("").toUpperCase();
+        E("authNav").innerHTML = `<div class="user-chip" onclick="goView('profile')"><span class="u-av">${u.av?`<img src="${u.av}"/>`:ini}</span><span>${u.name.split(" ").pop()}</span></div>`;
+        E("heroBtns").innerHTML = `<button class="btn btn-red btn-lg" onclick="goView('events')">Khám phá sự kiện ngay →</button><button class="btn btn-out btn-lg" onclick="goView('profile')">Hồ sơ ĐRL (${calcDrl().tot}/100đ)</button>`;
+      } else {
+        E("authNav").innerHTML = `<button class="btn btn-red btn-sm" onclick="openAuth('login')">Đăng nhập FTU</button>`;
+        E("heroBtns").innerHTML = `<button class="btn btn-red btn-lg" onclick="openAuth('register')">Đăng ký tài khoản FTU</button><button class="btn btn-out btn-lg" onclick="goView('events')">Xem tất cả sự kiện →</button>`;
+      }
+
+      // Thống kê nhanh Hero
+      E("statOpen").textContent = EVENTS.filter(e => getRegMeta(e).canReg).length;
+      E("statUrgent").textContent = EVENTS.filter(e => ["closing_soon","almost_full"].includes(getRegMeta(e).code)).length;
+
+      // Gợi ý theo mục ĐRL còn thiếu
+      const recs = getRecommendedEvents();
+      if (u) {
+        const d = calcDrl();
+        const missTxt = T1.filter(m => d.t1[m.c] < m.max).map(m => `Mục ${m.c} (thiếu ${m.max - d.t1[m.c]}đ)`).join(" · ");
+        E("recSub").textContent = missTxt ? `Dựa trên hồ sơ của ${u.name}: ${missTxt}` : "Bạn đã đạt tối đa các mục sự kiện — tham khảo thêm các sự kiện nổi bật!";
+      } else {
+        E("recSub").textContent = "Đăng nhập tài khoản FTU để hệ thống tự lọc theo mục 1.1, 3.1, 3.2 bạn còn thiếu";
+      }
+      E("homeRec").innerHTML = recs.map(cardHtml).join("");
+
+      // Đưa sự kiện đang mở đơn và sắp hết hạn lên đầu
+      const featured = EVENTS.filter(e => getRegMeta(e).canReg)
+        .sort((a,b) => (getRegMeta(a).prio - getRegMeta(b).prio) || ((getRegMeta(a).ms ?? 9e15) - (getRegMeta(b).ms ?? 9e15)))
+        .slice(0, 3);
+      E("homeFeatured").innerHTML = featured.map(cardHtml).join("");
+
+      renderEvents(); renderProfile();
+    }
+
+    /* BOOTSTRAP */
+    document.addEventListener("DOMContentLoaded", () => {
+      E("navLogo").innerHTML = logoSvg(36);
+      E("sbLogo").innerHTML = logoSvg(34);
+      E("sbMascot").innerHTML = mascotSvg(60);
+      E("sbGateQr").innerHTML = qrSvg("ftugate-fverse-hub", 74);
+      E("introLogo").innerHTML = logoSvg(68);
+      E("introMascot").innerHTML = mascotSvg(124);
+      E("heroMascot").innerHTML = mascotSvg(66);
+      E("fwMascot").innerHTML = mascotSvg(78);
+      E("guestMascot").innerHTML = mascotSvg(74);
+      E("fabSvg").innerHTML = mascotSvg(48);
+
+      initFilterChips();
+      const savedMsv = localStorage.getItem(K.LOC) || sessionStorage.getItem(K.TMP);
+      if (savedMsv) S.user = getAccs().find(a => a.msv === savedMsv) || null;
+      refreshUI(); renderMiniCal(); renderSmartBoard(); tickCountdowns();
+
+      // Đồng hồ đếm ngược live mỗi giây + auto xoay Featured Events trên Bảng thông minh mỗi 5 giây
+      setInterval(tickCountdowns, 1000);
+      S.sbTimer = setInterval(() => {
+        if (S.sbAuto && S.calMode === "board" && E("v-calendar").classList.contains("active")) {
+          goSbFeat(S.sbFeatIdx + 1);
+        }
+      }, 5000);
+
+      document.querySelectorAll(".modal-bg").forEach(m => m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); }));
+      if (!localStorage.getItem(K.INT)) startIntro();
+      else if (S.user) openFw();
+    });
+  </script>
+</body>
+</html>
